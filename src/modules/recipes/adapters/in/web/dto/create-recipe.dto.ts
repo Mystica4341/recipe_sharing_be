@@ -1,4 +1,34 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { RecipeDifficulty } from '../../../../domain/enums/recipe/recipe-difficulty.enum.js';
+
+export class CreateRecipeIngredientDto {
+  @ApiProperty({ example: 'Thịt bò tái', description: 'Tên nguyên liệu' })
+  name!: string;
+
+  @ApiProperty({ example: 300, description: 'Định lượng nguyên liệu' })
+  amount!: number;
+
+  @ApiProperty({ example: 'g', description: 'Đơn vị đo lường' })
+  unit!: string;
+}
+
+export class CreateRecipeStepDto {
+  @ApiProperty({ example: 1, description: 'Thứ tự bước thực hiện' })
+  stepNumber!: number;
+
+  @ApiProperty({
+    example: 'Nấu nước dùng từ xương ống trong 4-6 tiếng',
+    description: 'Nội dung hướng dẫn của bước',
+  })
+  instruction!: string;
+
+  @ApiPropertyOptional({
+    example: 'https://res.cloudinary.com/demo/image/upload/step1.jpg',
+    description: 'URL ảnh minh họa bước (Cloudinary)',
+    nullable: true,
+  })
+  imageUrl?: string | null;
+}
 
 export class CreateRecipeDto {
   @ApiProperty({
@@ -7,29 +37,31 @@ export class CreateRecipeDto {
   })
   title!: string;
 
+  @ApiPropertyOptional({
+    example: 'pho-bo-ha-noi',
+    description: 'Đường dẫn thân thiện (tự động tạo từ tên món nếu bỏ trống)',
+  })
+  slug?: string;
+
   @ApiProperty({
     example: 'Món phở truyền thống đậm đà hương vị Việt',
     description: 'Mô tả ngắn gọn về món ăn',
   })
   description!: string;
 
-  @ApiProperty({
-    example: ['500g bánh phở', '300g thịt bò tái/nạm', 'Hành lá, rau thơm', 'Gia vị phở'],
-    description: 'Danh sách các nguyên liệu cần thiết',
-    type: [String],
+  @ApiPropertyOptional({
+    example: 'https://res.cloudinary.com/demo/image/upload/pho.jpg',
+    description: 'URL ảnh bìa món ăn (Cloudinary)',
+    nullable: true,
   })
-  ingredients!: string[];
+  thumbnailUrl?: string | null;
 
-  @ApiProperty({
-    example: [
-      'Nấu nước dùng từ xương ống trong 4-6 tiếng',
-      'Trần bánh phở qua nước sôi',
-      'Xếp thịt bò, hành lá lên trên và chan nước dùng nóng hổi',
-    ],
-    description: 'Các bước hướng dẫn nấu chi tiết',
-    type: [String],
+  @ApiPropertyOptional({
+    example: 'https://www.youtube.com/watch?v=example',
+    description: 'URL video hướng dẫn (nếu có)',
+    nullable: true,
   })
-  instructions!: string[];
+  videoUrl?: string | null;
 
   @ApiProperty({
     example: 45,
@@ -37,9 +69,55 @@ export class CreateRecipeDto {
   })
   cookingTimeMinutes!: number;
 
+  @ApiPropertyOptional({
+    enum: RecipeDifficulty,
+    example: RecipeDifficulty.MEDIUM,
+    description: 'Độ khó món ăn',
+  })
+  difficulty?: RecipeDifficulty;
+
   @ApiProperty({
     example: 4,
     description: 'Khẩu phần ăn (số người)',
   })
   servings!: number;
+
+  @ApiPropertyOptional({
+    example: 'Northern Vietnam',
+    description: 'Vùng miền / Xuất xứ món ăn',
+    nullable: true,
+  })
+  region?: string | null;
+
+  @ApiPropertyOptional({
+    example: ['Soup', 'Traditional'],
+    description: 'Danh sách danh mục món ăn',
+    type: [String],
+  })
+  categories?: string[];
+
+  @ApiPropertyOptional({
+    example: ['Beef', 'Breakfast'],
+    description: 'Danh sách thẻ (tags)',
+    type: [String],
+  })
+  tags?: string[];
+
+  @ApiProperty({
+    type: [CreateRecipeIngredientDto],
+    description: 'Danh sách nguyên liệu có cấu trúc (Tên + Định lượng + Đơn vị)',
+  })
+  ingredients!: CreateRecipeIngredientDto[];
+
+  @ApiProperty({
+    type: [CreateRecipeStepDto],
+    description: 'Danh sách các bước hướng dẫn nấu chi tiết',
+  })
+  steps!: CreateRecipeStepDto[];
+
+  @ApiProperty({
+    example: 'admin-user-id',
+    description: 'Mã ID của tác giả (Admin)',
+  })
+  authorId!: string;
 }

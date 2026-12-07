@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { RecipeService } from './recipe.service.js';
 import { InMemoryRecipeRepository } from '../adapters/out/persistence/in-memory-recipe.repository.js';
-import { RecipeNotFoundException } from '../domain/exceptions/recipe-not-found.exception.js';
+import { RecipeNotFoundException } from '../domain/exceptions/recipe/recipe-not-found.exception.js';
+import { RecipeDifficulty } from '../domain/enums/recipe/recipe-difficulty.enum.js';
 
 describe('RecipeService (Application Layer)', () => {
   let service: RecipeService;
@@ -16,14 +17,24 @@ describe('RecipeService (Application Layer)', () => {
     const recipe = await service.execute({
       title: 'Phở Bò',
       description: 'Món phở truyền thống',
-      ingredients: ['Thịt bò', 'Bánh phở', 'Nước dùng'],
-      instructions: ['Hầm xương', 'Trần bánh phở', 'Thưởng thức'],
+      ingredients: [
+        { name: 'Thịt bò', amount: 300, unit: 'g' },
+        { name: 'Bánh phở', amount: 500, unit: 'g' },
+      ],
+      steps: [
+        { stepNumber: 1, instruction: 'Hầm xương' },
+        { stepNumber: 2, instruction: 'Trần bánh phở và thưởng thức' },
+      ],
       cookingTimeMinutes: 60,
+      difficulty: RecipeDifficulty.MEDIUM,
       servings: 4,
+      region: 'Northern Vietnam',
+      authorId: 'admin-1',
     });
 
     expect(recipe.id).toBeDefined();
     expect(recipe.title).toBe('Phở Bò');
+    expect(recipe.slug).toBe('pho-bo');
     expect(recipe.cookingTimeMinutes).toBe(60);
 
     const saved = await repository.findById(recipe.id);

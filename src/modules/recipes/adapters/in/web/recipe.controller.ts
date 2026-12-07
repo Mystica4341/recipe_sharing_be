@@ -12,7 +12,7 @@ import { ApiOperation, ApiResponse, ApiTags, ApiParam } from '@nestjs/swagger';
 import { RecipeService } from '../../../application/recipe.service.js';
 import { CreateRecipeDto } from './dto/create-recipe.dto.js';
 import { RecipeResponseDto } from './dto/recipe-response.dto.js';
-import { RecipeNotFoundException } from '../../../domain/exceptions/recipe-not-found.exception.js';
+import { RecipeNotFoundException } from '../../../domain/exceptions/recipe/recipe-not-found.exception.js';
 
 @ApiTags('recipes')
 @Controller('recipes')
