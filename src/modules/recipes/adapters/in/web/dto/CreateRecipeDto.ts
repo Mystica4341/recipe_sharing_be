@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { RecipeDifficulty } from '../../../../domain/enums/recipe/recipe-difficulty.enum.js';
+import { RecipeDifficulty } from '../../../../domain/enums/recipe/RecipeDifficulty.js';
 
 export class CreateRecipeIngredientDto {
   @ApiProperty({ example: 'Thịt bò tái', description: 'Tên nguyên liệu' })

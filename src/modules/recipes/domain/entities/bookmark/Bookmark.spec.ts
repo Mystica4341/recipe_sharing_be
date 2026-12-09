@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { Bookmark } from './bookmark.entity.js';
-import { InvalidBookmarkDataException } from '../../exceptions/bookmark/invalid-bookmark-data.exception.js';
+import { Bookmark } from './Bookmark.js';
+import { InvalidBookmarkDataException } from '../../exceptions/bookmark/InvalidBookmarkDataException.js';
 
 describe('Bookmark Domain Entity', () => {
   const validProps = {

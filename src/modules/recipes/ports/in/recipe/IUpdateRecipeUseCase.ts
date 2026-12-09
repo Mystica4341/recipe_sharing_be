@@ -1,9 +1,9 @@
-import { Recipe } from '../../../domain/entities/recipe/recipe.entity.js';
-import { RecipeDifficulty } from '../../../domain/enums/recipe/recipe-difficulty.enum.js';
+import { Recipe } from '../../../domain/entities/recipe/Recipe.js';
+import { RecipeDifficulty } from '../../../domain/enums/recipe/RecipeDifficulty.js';
 import {
   CreateRecipeIngredientInput,
   CreateRecipeStepInput,
-} from './create-recipe.use-case.js';
+} from './ICreateRecipeUseCase.js';
 
 export interface UpdateRecipeCommand {
   title?: string;
@@ -23,6 +23,6 @@ export interface UpdateRecipeCommand {
 
 export const UPDATE_RECIPE_USE_CASE = Symbol('UPDATE_RECIPE_USE_CASE');
 
-export interface UpdateRecipeUseCase {
+export interface IUpdateRecipeUseCase {
   update(id: string, command: UpdateRecipeCommand): Promise<Recipe>;
 }

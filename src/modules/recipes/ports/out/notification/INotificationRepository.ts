@@ -1,8 +1,8 @@
-import { Notification } from '../../../domain/entities/notification/notification.entity.js';
+import { Notification } from '../../../domain/entities/notification/Notification.js';
 
 export const NOTIFICATION_REPOSITORY_PORT = Symbol('NOTIFICATION_REPOSITORY_PORT');
 
-export interface NotificationRepositoryPort {
+export interface INotificationRepository {
   save(notification: Notification): Promise<Notification>;
   saveMany(notifications: Notification[]): Promise<Notification[]>;
   findById(id: string): Promise<Notification | null>;

@@ -4,20 +4,27 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   NotFoundException,
   Param,
   Post,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags, ApiParam } from '@nestjs/swagger';
-import { RecipeService } from '../../../application/recipe.service.js';
-import { CreateRecipeDto } from './dto/create-recipe.dto.js';
-import { RecipeResponseDto } from './dto/recipe-response.dto.js';
-import { RecipeNotFoundException } from '../../../domain/exceptions/recipe/recipe-not-found.exception.js';
+import {
+  RECIPE_SERVICE_PORT,
+  type IRecipeService,
+} from '../../../ports/in/recipe/IRecipeService.js';
+import { CreateRecipeDto } from './dto/CreateRecipeDto.js';
+import { RecipeResponseDto } from './dto/RecipeResponseDto.js';
+import { RecipeNotFoundException } from '../../../domain/exceptions/recipe/RecipeNotFoundException.js';
 
 @ApiTags('recipes')
 @Controller('recipes')
 export class RecipeController {
-  constructor(private readonly recipeService: RecipeService) {}
+  constructor(
+    @Inject(RECIPE_SERVICE_PORT)
+    private readonly recipeService: IRecipeService,
+  ) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)

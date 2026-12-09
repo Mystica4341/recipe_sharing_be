@@ -1,6 +1,6 @@
-import { Recipe } from '../../../domain/entities/recipe/recipe.entity.js';
-import { RecipeDifficulty } from '../../../domain/enums/recipe/recipe-difficulty.enum.js';
-import { RecipeStatus } from '../../../domain/enums/recipe/recipe-status.enum.js';
+import { Recipe } from '../../../domain/entities/recipe/Recipe.js';
+import { RecipeDifficulty } from '../../../domain/enums/recipe/RecipeDifficulty.js';
+import { RecipeStatus } from '../../../domain/enums/recipe/RecipeStatus.js';
 
 export type RecipeSortBy = 'latest' | 'mostViewed' | 'cookingTime';
 
@@ -35,7 +35,7 @@ export interface PaginatedRecipesResult {
 
 export const GET_RECIPE_USE_CASE = Symbol('GET_RECIPE_USE_CASE');
 
-export interface GetRecipeUseCase {
+export interface IGetRecipeUseCase {
   getById(id: string, options?: GetRecipeOptions): Promise<Recipe>;
   getBySlug(slug: string, options?: GetRecipeOptions): Promise<Recipe>;
   getAll(includeDeleted?: boolean): Promise<Recipe[]>;

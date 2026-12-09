@@ -1,6 +1,6 @@
-import { UserRole } from '../../enums/user/user-role.enum.js';
-import { UserStatus } from '../../enums/user/user-status.enum.js';
-import { InvalidUserDataException } from '../../exceptions/user/invalid-user-data.exception.js';
+import { UserRole } from '../../enums/user/UserRole.js';
+import { UserStatus } from '../../enums/user/UserStatus.js';
+import { InvalidUserDataException } from '../../exceptions/user/InvalidUserDataException.js';
 
 export interface UserProperties {
   id?: string;

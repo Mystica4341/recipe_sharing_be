@@ -1,7 +1,7 @@
-import { Recipe } from '../../domain/entities/recipe/recipe.entity.js';
-import { RecipeDifficulty } from '../../domain/enums/recipe/recipe-difficulty.enum.js';
-import { RecipeStatus } from '../../domain/enums/recipe/recipe-status.enum.js';
-import { RecipeSortBy } from '../in/recipe/get-recipe.use-case.js';
+import { Recipe } from '../../../domain/entities/recipe/Recipe.js';
+import { RecipeDifficulty } from '../../../domain/enums/recipe/RecipeDifficulty.js';
+import { RecipeStatus } from '../../../domain/enums/recipe/RecipeStatus.js';
+import { RecipeSortBy } from '../../in/recipe/IGetRecipeUseCase.js';
 
 export const RECIPE_REPOSITORY_PORT = Symbol('RECIPE_REPOSITORY_PORT');
 
@@ -25,7 +25,7 @@ export interface RecipeSearchResult {
   total: number;
 }
 
-export interface RecipeRepositoryPort {
+export interface IRecipeRepository {
   save(recipe: Recipe): Promise<Recipe>;
   findById(id: string, includeDeleted?: boolean): Promise<Recipe | null>;
   findBySlug(slug: string, includeDeleted?: boolean): Promise<Recipe | null>;

@@ -1,8 +1,8 @@
-import { Bookmark } from '../../../domain/entities/bookmark/bookmark.entity.js';
+import { Bookmark } from '../../../domain/entities/bookmark/Bookmark.js';
 
 export const BOOKMARK_REPOSITORY_PORT = Symbol('BOOKMARK_REPOSITORY_PORT');
 
-export interface BookmarkRepositoryPort {
+export interface IBookmarkRepository {
   save(bookmark: Bookmark): Promise<Bookmark>;
   findById(id: string): Promise<Bookmark | null>;
   findByUserAndRecipe(userId: string, recipeId: string): Promise<Bookmark | null>;

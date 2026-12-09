@@ -1,4 +1,4 @@
-import { InvalidRecipeDataException } from '../../exceptions/recipe/invalid-recipe-data.exception.js';
+import { InvalidRecipeDataException } from '../../exceptions/recipe/InvalidRecipeDataException.js';
 
 export interface RecipeIngredientProperties {
   id?: string;

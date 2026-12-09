@@ -1,8 +1,8 @@
-import { RecipeDifficulty } from '../../enums/recipe/recipe-difficulty.enum.js';
-import { RecipeStatus } from '../../enums/recipe/recipe-status.enum.js';
-import { InvalidRecipeDataException } from '../../exceptions/recipe/invalid-recipe-data.exception.js';
-import { RecipeIngredient } from './recipe-ingredient.entity.js';
-import { RecipeStep } from './recipe-step.entity.js';
+import { RecipeDifficulty } from '../../enums/recipe/RecipeDifficulty.js';
+import { RecipeStatus } from '../../enums/recipe/RecipeStatus.js';
+import { InvalidRecipeDataException } from '../../exceptions/recipe/InvalidRecipeDataException.js';
+import { RecipeIngredient } from './RecipeIngredient.js';
+import { RecipeStep } from './RecipeStep.js';
 
 /**
  * Input properties required to construct or rehydrate a Recipe domain entity.

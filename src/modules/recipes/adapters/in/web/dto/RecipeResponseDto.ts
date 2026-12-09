@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Recipe } from '../../../../domain/entities/recipe/recipe.entity.js';
-import { RecipeDifficulty } from '../../../../domain/enums/recipe/recipe-difficulty.enum.js';
-import { RecipeStatus } from '../../../../domain/enums/recipe/recipe-status.enum.js';
+import { Recipe } from '../../../../domain/entities/recipe/Recipe.js';
+import { RecipeDifficulty } from '../../../../domain/enums/recipe/RecipeDifficulty.js';
+import { RecipeStatus } from '../../../../domain/enums/recipe/RecipeStatus.js';
 
 export class RecipeIngredientResponseDto {
   @ApiProperty({ example: '123e4567-e89b-12d3-a456-426614174001' })

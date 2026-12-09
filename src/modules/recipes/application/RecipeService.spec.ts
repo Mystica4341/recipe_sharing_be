@@ -1,11 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { RecipeService } from './recipe.service.js';
-import { InMemoryRecipeRepository } from '../adapters/out/persistence/in-memory-recipe.repository.js';
-import { RecipeNotFoundException } from '../domain/exceptions/recipe/recipe-not-found.exception.js';
-import { RecipeSlugAlreadyExistsException } from '../domain/exceptions/recipe/recipe-slug-already-exists.exception.js';
-import { InvalidRecipeDataException } from '../domain/exceptions/recipe/invalid-recipe-data.exception.js';
-import { RecipeDifficulty } from '../domain/enums/recipe/recipe-difficulty.enum.js';
-import { RecipeStatus } from '../domain/enums/recipe/recipe-status.enum.js';
+import { RecipeService } from './RecipeService.js';
+import { InMemoryRecipeRepository } from '../adapters/out/persistence/InMemoryRecipeRepository.js';
+import { RecipeNotFoundException } from '../domain/exceptions/recipe/RecipeNotFoundException.js';
+import { RecipeSlugAlreadyExistsException } from '../domain/exceptions/recipe/RecipeSlugAlreadyExistsException.js';
+import { InvalidRecipeDataException } from '../domain/exceptions/recipe/InvalidRecipeDataException.js';
+import { RecipeDifficulty } from '../domain/enums/recipe/RecipeDifficulty.js';
+import { RecipeStatus } from '../domain/enums/recipe/RecipeStatus.js';
 
 describe('RecipeService (Application Layer & Use Cases)', () => {
   let service: RecipeService;

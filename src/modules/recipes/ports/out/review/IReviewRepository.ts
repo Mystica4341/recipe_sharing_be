@@ -1,4 +1,4 @@
-import { Review } from '../../../domain/entities/review/review.entity.js';
+import { Review } from '../../../domain/entities/review/Review.js';
 
 export const REVIEW_REPOSITORY_PORT = Symbol('REVIEW_REPOSITORY_PORT');
 
@@ -7,7 +7,7 @@ export interface ReviewRatingSummary {
   totalReviews: number;
 }
 
-export interface ReviewRepositoryPort {
+export interface IReviewRepository {
   save(review: Review): Promise<Review>;
   findById(id: string, includeDeleted?: boolean): Promise<Review | null>;
   findByUserAndRecipe(

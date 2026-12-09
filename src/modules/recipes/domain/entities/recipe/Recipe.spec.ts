@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { Recipe } from './recipe.entity.js';
-import { RecipeIngredient } from './recipe-ingredient.entity.js';
-import { RecipeStep } from './recipe-step.entity.js';
-import { RecipeDifficulty } from '../../enums/recipe/recipe-difficulty.enum.js';
-import { RecipeStatus } from '../../enums/recipe/recipe-status.enum.js';
-import { InvalidRecipeDataException } from '../../exceptions/recipe/invalid-recipe-data.exception.js';
+import { Recipe } from './Recipe.js';
+import { RecipeIngredient } from './RecipeIngredient.js';
+import { RecipeStep } from './RecipeStep.js';
+import { RecipeDifficulty } from '../../enums/recipe/RecipeDifficulty.js';
+import { RecipeStatus } from '../../enums/recipe/RecipeStatus.js';
+import { InvalidRecipeDataException } from '../../exceptions/recipe/InvalidRecipeDataException.js';
 
 describe('Recipe Domain Entity', () => {
   const createSampleIngredients = () => [

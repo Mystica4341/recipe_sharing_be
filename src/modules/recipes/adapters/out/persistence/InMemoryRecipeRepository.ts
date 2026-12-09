@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import {
-  RecipeRepositoryPort,
+  IRecipeRepository,
   RecipeSearchFilter,
   RecipeSearchResult,
-} from '../../../ports/out/recipe-repository.port.js';
-import { Recipe } from '../../../domain/entities/recipe/recipe.entity.js';
+} from '../../../ports/out/recipe/IRecipeRepository.js';
+import { Recipe } from '../../../domain/entities/recipe/Recipe.js';
 
 @Injectable()
-export class InMemoryRecipeRepository implements RecipeRepositoryPort {
+export class InMemoryRecipeRepository implements IRecipeRepository {
   private readonly recipes: Map<string, Recipe> = new Map();
 
   async save(recipe: Recipe): Promise<Recipe> {

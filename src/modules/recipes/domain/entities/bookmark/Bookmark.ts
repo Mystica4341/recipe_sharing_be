@@ -1,4 +1,4 @@
-import { InvalidBookmarkDataException } from '../../exceptions/bookmark/invalid-bookmark-data.exception.js';
+import { InvalidBookmarkDataException } from '../../exceptions/bookmark/InvalidBookmarkDataException.js';
 
 export interface BookmarkProperties {
   id?: string;

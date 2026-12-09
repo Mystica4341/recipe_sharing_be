@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { Review } from './review.entity.js';
-import { ReviewStatus } from '../../enums/review/review-status.enum.js';
-import { InvalidReviewDataException } from '../../exceptions/review/invalid-review-data.exception.js';
+import { Review } from './Review.js';
+import { ReviewStatus } from '../../enums/review/ReviewStatus.js';
+import { InvalidReviewDataException } from '../../exceptions/review/InvalidReviewDataException.js';
 
 describe('Review Domain Entity', () => {
   const validProps = {

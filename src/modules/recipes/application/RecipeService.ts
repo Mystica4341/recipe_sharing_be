@@ -1,47 +1,32 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  CreateRecipeCommand,
-  CreateRecipeUseCase,
-} from '../ports/in/recipe/create-recipe.use-case.js';
-import {
-  UpdateRecipeCommand,
-  UpdateRecipeUseCase,
-} from '../ports/in/recipe/update-recipe.use-case.js';
-import { ChangeRecipeStatusUseCase } from '../ports/in/recipe/change-recipe-status.use-case.js';
-import { DeleteRecipeUseCase } from '../ports/in/recipe/delete-recipe.use-case.js';
+import { CreateRecipeCommand } from '../ports/in/recipe/ICreateRecipeUseCase.js';
+import { UpdateRecipeCommand } from '../ports/in/recipe/IUpdateRecipeUseCase.js';
 import {
   GetRecipeOptions,
-  GetRecipeUseCase,
   PaginatedRecipesResult,
   SearchRecipesQuery,
-} from '../ports/in/recipe/get-recipe.use-case.js';
+} from '../ports/in/recipe/IGetRecipeUseCase.js';
+import { IRecipeService } from '../ports/in/recipe/IRecipeService.js';
 import {
   RECIPE_REPOSITORY_PORT,
-  type RecipeRepositoryPort,
-} from '../ports/out/recipe-repository.port.js';
-import { Recipe } from '../domain/entities/recipe/recipe.entity.js';
-import { RecipeIngredient } from '../domain/entities/recipe/recipe-ingredient.entity.js';
-import { RecipeStep } from '../domain/entities/recipe/recipe-step.entity.js';
-import { RecipeStatus } from '../domain/enums/recipe/recipe-status.enum.js';
-import { RecipeNotFoundException } from '../domain/exceptions/recipe/recipe-not-found.exception.js';
-import { RecipeSlugAlreadyExistsException } from '../domain/exceptions/recipe/recipe-slug-already-exists.exception.js';
+  type IRecipeRepository,
+} from '../ports/out/recipe/IRecipeRepository.js';
+import { Recipe } from '../domain/entities/recipe/Recipe.js';
+import { RecipeIngredient } from '../domain/entities/recipe/RecipeIngredient.js';
+import { RecipeStep } from '../domain/entities/recipe/RecipeStep.js';
+import { RecipeStatus } from '../domain/enums/recipe/RecipeStatus.js';
+import { RecipeNotFoundException } from '../domain/exceptions/recipe/RecipeNotFoundException.js';
+import { RecipeSlugAlreadyExistsException } from '../domain/exceptions/recipe/RecipeSlugAlreadyExistsException.js';
 
 @Injectable()
-export class RecipeService
-  implements
-    CreateRecipeUseCase,
-    UpdateRecipeUseCase,
-    ChangeRecipeStatusUseCase,
-    DeleteRecipeUseCase,
-    GetRecipeUseCase
-{
+export class RecipeService implements IRecipeService {
   private static readonly DEFAULT_PAGE = 1;
   private static readonly DEFAULT_LIMIT = 12;
   private static readonly MAX_LIMIT = 50;
 
   constructor(
     @Inject(RECIPE_REPOSITORY_PORT)
-    private readonly recipeRepository: RecipeRepositoryPort,
+    private readonly recipeRepository: IRecipeRepository,
   ) {}
 
   /**

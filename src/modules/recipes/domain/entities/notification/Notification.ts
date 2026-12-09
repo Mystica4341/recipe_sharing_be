@@ -1,5 +1,5 @@
-import { NotificationType } from '../../enums/notification/notification-type.enum.js';
-import { InvalidNotificationDataException } from '../../exceptions/notification/invalid-notification-data.exception.js';
+import { NotificationType } from '../../enums/notification/NotificationType.js';
+import { InvalidNotificationDataException } from '../../exceptions/notification/InvalidNotificationDataException.js';
 
 export interface NotificationProperties {
   id?: string;

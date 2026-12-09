@@ -23,6 +23,25 @@ Validation works with Zod, Valibot, ArkType or any other Standard Schema library
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
+## Architecture & Naming Conventions
+
+This backend follows **Hexagonal Architecture (Ports & Adapters)** inside `src/modules/recipes/` with a unified **C# PascalCase** naming convention across **all** module files (file name matches the primary exported symbol):
+
+- **Port Interfaces (`I` prefix):**
+  - Inbound Service interfaces (`ports/in/<feature>/I<Name>Service.ts`): `IRecipeService.ts` -> `IRecipeService`.
+  - Granular Inbound Use Case interfaces (`ports/in/<feature>/I<Action><Name>UseCase.ts`): `ICreateRecipeUseCase.ts`, `IGetRecipeUseCase.ts`, etc.
+  - Outbound Repository / External Service interfaces (`ports/out/<feature>/I<Name>Repository.ts`): `IRecipeRepository.ts`, `IUserRepository.ts`, `IBookmarkRepository.ts`, `IReviewRepository.ts`, `INotificationRepository.ts`, `IMediaStorage.ts`, `IAiChefService.ts`.
+- **DI Injection Tokens:** `SCREAMING_SNAKE_CASE` `Symbol(...)` exported alongside the interface (e.g., `RECIPE_SERVICE_PORT`, `RECIPE_REPOSITORY_PORT`).
+- **Implementations & Domain Types (PascalCase, no `I` prefix):**
+  - Domain Entities (`domain/entities/<feature>/`): `Recipe.ts`, `RecipeIngredient.ts`, `RecipeStep.ts`, `User.ts`, `Bookmark.ts`, `Review.ts`, `Notification.ts`.
+  - Domain Enums (`domain/enums/<feature>/`): `RecipeDifficulty.ts`, `RecipeStatus.ts`, `UserRole.ts`, etc.
+  - Domain Exceptions (`domain/exceptions/<feature>/`): `RecipeNotFoundException.ts`, `InvalidRecipeDataException.ts`, etc.
+  - Application Services (`application/`): `RecipeService.ts` (`implements IRecipeService`).
+  - Outbound Adapters (`adapters/out/`): `InMemoryRecipeRepository.ts`, `PrismaRecipeRepository.ts` (`implements IRecipeRepository`).
+  - Inbound Adapters (`adapters/in/web/`): `RecipeController.ts`, `dto/CreateRecipeDto.ts`, `dto/RecipeResponseDto.ts`. Controllers must inject inbound port interfaces (`@Inject(RECIPE_SERVICE_PORT) recipeService: IRecipeService`), never depend directly on concrete service classes.
+  - Modules: `RecipeModule.ts`.
+  - Unit Tests: `<ClassName>.spec.ts` (e.g., `Recipe.spec.ts`, `RecipeService.spec.ts`).
+
 ## Production data: NestJS Observe
 
 This app's production telemetry - traces, errors, logs and metrics - goes to [NestJS Observe](https://observe.nestjs.com). Until `ObserveModule` is registered in `src/app.module.ts`, nothing is sent: `npx @nestjs/observe link` sets it up in one step - it installs `@nestjs/observe`, wires it into the app, and writes the key pair (`OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET`) to `.env`.

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { Notification } from './notification.entity.js';
-import { NotificationType } from '../../enums/notification/notification-type.enum.js';
-import { InvalidNotificationDataException } from '../../exceptions/notification/invalid-notification-data.exception.js';
+import { Notification } from './Notification.js';
+import { NotificationType } from '../../enums/notification/NotificationType.js';
+import { InvalidNotificationDataException } from '../../exceptions/notification/InvalidNotificationDataException.js';
 
 describe('Notification Domain Entity', () => {
   const validProps = {

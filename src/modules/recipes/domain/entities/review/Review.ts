@@ -1,5 +1,5 @@
-import { ReviewStatus } from '../../enums/review/review-status.enum.js';
-import { InvalidReviewDataException } from '../../exceptions/review/invalid-review-data.exception.js';
+import { ReviewStatus } from '../../enums/review/ReviewStatus.js';
+import { InvalidReviewDataException } from '../../exceptions/review/InvalidReviewDataException.js';
 
 export interface ReviewProperties {
   id?: string;
