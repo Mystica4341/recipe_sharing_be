@@ -28,7 +28,7 @@ export class RecipeController {
     type: RecipeResponseDto,
   })
   async create(@Body() dto: CreateRecipeDto): Promise<RecipeResponseDto> {
-    const created = await this.recipeService.execute(dto);
+    const created = await this.recipeService.create(dto);
     return RecipeResponseDto.fromDomain(created);
   }
 

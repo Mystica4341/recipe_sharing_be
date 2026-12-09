@@ -4,52 +4,93 @@ import { InvalidRecipeDataException } from '../../exceptions/recipe/invalid-reci
 import { RecipeIngredient } from './recipe-ingredient.entity.js';
 import { RecipeStep } from './recipe-step.entity.js';
 
+/**
+ * Input properties required to construct or rehydrate a Recipe domain entity.
+ * Optional fields receive safe defaults inside the constructor.
+ */
 export interface RecipeProperties {
+  /** Unique identifier (UUID). Auto-generated if omitted. */
   id?: string;
+  /** Display name of the dish (e.g., "Phở Bò Hà Nội"). */
   title: string;
+  /** URL-friendly identifier (e.g., "pho-bo-ha-noi"). Auto-generated from title if omitted. */
   slug?: string;
+  /** Short overview or story describing the recipe. */
   description: string;
+  /** Cover image URL hosted on Cloudinary (optional). */
   thumbnailUrl?: string | null;
+  /** Tutorial video URL such as YouTube or Cloudinary video (optional). */
   videoUrl?: string | null;
+  /** Total cooking time in minutes (must be >= 0). */
   cookingTimeMinutes: number;
+  /** Skill level required (EASY | MEDIUM | HARD). Defaults to MEDIUM. */
   difficulty?: RecipeDifficulty;
+  /** Number of portions/servings the recipe yields (must be > 0). */
   servings: number;
+  /** Culinary origin or region (e.g., "Northern Vietnam", "Asian", "Western"). */
   region?: string | null;
+  /** High-level categories used for landing-page filtering (e.g., "Vegan", "Soup"). */
   categories?: string[];
+  /** Searchable keywords/labels (e.g., "Beef", "Breakfast", "Weight Loss"). */
   tags?: string[];
+  /** Structured list of ingredients (name + amount + unit) for interactive checklists. */
   ingredients: RecipeIngredient[];
+  /** Ordered step-by-step cooking instructions (each with optional illustration image). */
   steps: RecipeStep[];
+  /** Publication lifecycle status (DRAFT | PUBLISHED | HIDDEN | DELETED). Defaults to DRAFT. */
   status?: RecipeStatus;
+  /** ID of the user (Admin in MVP Phase 1) who authored the recipe. */
   authorId: string;
+  /** Number of detail page views (used for Top 5 trending analytics). Defaults to 0. */
   viewCount?: number;
+  /** Timestamp when soft-deleted; null if the recipe has not been deleted. */
   deletedAt?: Date | null;
+  /** Creation timestamp. Defaults to current time. */
   createdAt?: Date;
+  /** Last modification timestamp. Defaults to current time. */
   updatedAt?: Date;
 }
 
+/**
+ * Recipe Aggregate Root (Hexagonal Domain Layer).
+ *
+ * Pure TypeScript entity with zero framework or ORM dependencies.
+ * All mutable state is encapsulated behind private fields and can only be changed
+ * through validated domain methods (DDD encapsulation).
+ */
 export class Recipe {
+  // Identity & immutable metadata
   private readonly _id: string;
+  private readonly _authorId: string;
+  private readonly _createdAt: Date;
+
+  // Core descriptive details & media
   private _title: string;
   private _slug: string;
   private _description: string;
   private _thumbnailUrl: string | null;
   private _videoUrl: string | null;
+
+  // Filtering & discovery attributes
   private _cookingTimeMinutes: number;
   private _difficulty: RecipeDifficulty;
   private _servings: number;
   private _region: string | null;
   private _categories: string[];
   private _tags: string[];
+
+  // Structured child entities
   private _ingredients: RecipeIngredient[];
   private _steps: RecipeStep[];
+
+  // Lifecycle, analytics & soft-delete tracking
   private _status: RecipeStatus;
-  private readonly _authorId: string;
   private _viewCount: number;
   private _deletedAt: Date | null;
-  private readonly _createdAt: Date;
   private _updatedAt: Date;
 
   constructor(props: RecipeProperties) {
+    // Enforce domain invariants before assigning any state
     this.validate(props);
 
     this._id = props.id ?? crypto.randomUUID();
@@ -74,6 +115,10 @@ export class Recipe {
     this._updatedAt = props.updatedAt ?? new Date();
   }
 
+  /**
+   * Validates core invariants when creating a Recipe instance.
+   * Throws InvalidRecipeDataException if any business rule is violated.
+   */
   private validate(props: RecipeProperties): void {
     if (!props.title || props.title.trim().length === 0) {
       throw new InvalidRecipeDataException('Recipe title cannot be empty');
@@ -98,27 +143,40 @@ export class Recipe {
     }
   }
 
+  /** Generates a URL-safe slug from the recipe title. */
   private generateSlug(title: string): string {
-    return this.normalizeSlug(title);
+    return Recipe.slugify(title);
   }
 
-  private normalizeSlug(value: string): string {
+  /**
+   * Normalizes arbitrary text (including Vietnamese diacritics like đ/Đ, ơ, ư, â...)
+   * into a lowercase hyphenated slug (e.g., "Phở Bò Hà Nội" -> "pho-bo-ha-noi").
+   */
+  static slugify(value: string): string {
     return value
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
+      .normalize('NFD') // Decompose accented characters into base char + combining marks
+      .replace(/[\u0300-\u036f]/g, '') // Strip diacritic marks
       .replace(/đ/g, 'd')
       .replace(/Đ/g, 'D')
       .toLowerCase()
       .trim()
-      .replace(/[^a-z0-9\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-');
+      .replace(/[^a-z0-9\s-]/g, '') // Remove special punctuation
+      .replace(/\s+/g, '-') // Replace spaces with hyphens
+      .replace(/-+/g, '-'); // Collapse consecutive hyphens
   }
 
+  private normalizeSlug(value: string): string {
+    return Recipe.slugify(value);
+  }
+
+  /** Trims items, drops empty strings, and removes duplicates (used for categories & tags). */
   private normalizeStringList(items: string[]): string[] {
     return Array.from(new Set(items.map((item) => item.trim()).filter((item) => item.length > 0)));
   }
 
+  /**
+   * Ensures every cooking step has a unique stepNumber and stores steps sorted in ascending order.
+   */
   private sortAndValidateSteps(steps: RecipeStep[]): RecipeStep[] {
     const stepNumbers = new Set<number>();
     for (const step of steps) {
@@ -130,13 +188,15 @@ export class Recipe {
     return [...steps].sort((a, b) => a.stepNumber - b.stepNumber);
   }
 
+  /** Guard clause preventing mutations or status transitions on a soft-deleted recipe. */
   private ensureNotDeleted(action: string): void {
     if (this.isDeleted()) {
       throw new InvalidRecipeDataException(`Cannot ${action} of a deleted recipe`);
     }
   }
 
-  // Getters
+  // ==================== Getters ====================
+
   get id(): string {
     return this._id;
   }
@@ -177,18 +237,22 @@ export class Recipe {
     return this._region;
   }
 
+  /** Returns a shallow copy so external callers cannot mutate the internal array directly. */
   get categories(): string[] {
     return [...this._categories];
   }
 
+  /** Returns a shallow copy so external callers cannot mutate the internal array directly. */
   get tags(): string[] {
     return [...this._tags];
   }
 
+  /** Returns a shallow copy of the structured ingredient list. */
   get ingredients(): RecipeIngredient[] {
     return [...this._ingredients];
   }
 
+  /** Returns a shallow copy of the ordered cooking steps. */
   get steps(): RecipeStep[] {
     return [...this._steps];
   }
@@ -217,7 +281,12 @@ export class Recipe {
     return this._updatedAt;
   }
 
-  // Domain Behaviors
+  // ==================== Domain Behaviors ====================
+
+  /**
+   * Partially updates recipe metadata (Admin CMS editing).
+   * Automatically regenerates the slug when title changes unless an explicit slug is supplied.
+   */
   updateDetails(params: {
     title?: string;
     slug?: string;
@@ -298,18 +367,24 @@ export class Recipe {
     this._updatedAt = new Date();
   }
 
+  /** Replaces the entire ingredient list for this recipe. */
   updateIngredients(ingredients: RecipeIngredient[]): void {
     this.ensureNotDeleted('update ingredients');
     this._ingredients = [...ingredients];
     this._updatedAt = new Date();
   }
 
+  /** Replaces the cooking steps after verifying unique step numbers and sorting them. */
   updateSteps(steps: RecipeStep[]): void {
     this.ensureNotDeleted('update steps');
     this._steps = this.sortAndValidateSteps(steps);
     this._updatedAt = new Date();
   }
 
+  /**
+   * Publishes the recipe so it becomes publicly visible to users.
+   * Requires at least one ingredient and one cooking step to prevent empty posts.
+   */
   publish(): void {
     this.ensureNotDeleted('publish');
     if (this._ingredients.length === 0) {
@@ -322,27 +397,33 @@ export class Recipe {
     this._updatedAt = new Date();
   }
 
+  /** Hides the recipe from public feeds without deleting it. */
   hide(): void {
     this.ensureNotDeleted('hide');
     this._status = RecipeStatus.HIDDEN;
     this._updatedAt = new Date();
   }
 
+  /** Alias for hide() to express archiving intent in CMS workflows. */
   archive(): void {
     this.hide();
   }
 
+  /** Moves the recipe back to DRAFT status for further editing. */
   moveToDraft(): void {
     this.ensureNotDeleted('move to draft');
     this._status = RecipeStatus.DRAFT;
     this._updatedAt = new Date();
   }
 
+  /** Increments total view count (does not alter updatedAt since content did not change). */
   incrementViewCount(): void {
     this._viewCount += 1;
   }
 
-  // Soft Delete Logic
+  // ==================== Soft Delete Logic ====================
+
+  /** Marks the recipe as soft-deleted while preserving database references (bookmarks/reviews). */
   softDelete(): void {
     if (this.isDeleted()) {
       return;
@@ -352,6 +433,10 @@ export class Recipe {
     this._updatedAt = new Date();
   }
 
+  /**
+   * Restores a soft-deleted recipe back to DRAFT status
+   * (safe default so an admin must review before publishing again).
+   */
   restore(): void {
     if (!this.isDeleted()) {
       return;
@@ -361,10 +446,12 @@ export class Recipe {
     this._updatedAt = new Date();
   }
 
+  /** Checks whether the recipe is currently soft-deleted. */
   isDeleted(): boolean {
     return this._status === RecipeStatus.DELETED || this._deletedAt !== null;
   }
 
+  /** Checks whether the recipe is publicly visible to end users. */
   isPublished(): boolean {
     return this._status === RecipeStatus.PUBLISHED && !this.isDeleted();
   }
