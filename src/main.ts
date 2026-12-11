@@ -10,6 +10,7 @@ async function bootstrap() {
     .setDescription('API documentation for Recipe Sharing Platform')
     .setVersion('1.0')
     .addTag('recipes', 'Recipe management endpoints')
+    .addTag('users', 'User management endpoints')
     .build();
 
   const document = () => SwaggerModule.createDocument(app, config);
