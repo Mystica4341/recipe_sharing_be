@@ -11,6 +11,7 @@ async function bootstrap() {
     .setVersion('1.0')
     .addTag('recipes', 'Recipe management endpoints')
     .addTag('users', 'User management endpoints')
+    .addTag('bookmarks', 'Personal cookbook / bookmark endpoints')
     .build();
 
   const document = () => SwaggerModule.createDocument(app, config);
