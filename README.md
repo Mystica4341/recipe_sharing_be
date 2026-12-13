@@ -1,132 +1,240 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# 🍳 Recipe Sharing Platform — Backend API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend service for the **Recipe Sharing Platform**, built with **NestJS 12**, **TypeScript (ESM / NodeNext)**, **PostgreSQL 16 (Docker)**, and **Prisma 7 ORM**, following **Hexagonal Architecture (Ports & Adapters)**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## 🛠️ Tech Stack
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **Framework:** NestJS 12 (`@nestjs/platform-express`, ESM / `NodeNext`)
+- **Language:** TypeScript 6 (Node.js 24+)
+- **Architecture:** Hexagonal Architecture (Ports & Adapters) + Rich Domain Entities
+- **Database & ORM:** PostgreSQL 16 (via Docker Compose) + Prisma 7 (`@prisma/adapter-pg`)
+- **API Documentation:** Swagger / OpenAPI (`@nestjs/swagger`)
+- **Testing:** Vitest (`vitest`, Supertest)
+- **Linting & Formatting:** Oxlint (type-aware) & Prettier
 
-## Project setup
+---
 
-```bash
-$ npm install
-```
+## 📋 Prerequisites
 
-## Compile and run the project
+- **Node.js** `>= 22.x` (Node 24 recommended) and **npm**
+- **Docker Desktop** (required to run the local PostgreSQL 16 container)
+
+---
+
+## 🚀 Quick Start
+
+### 1. Install dependencies
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
 ```
 
-## Run tests
+### 2. Configure environment variables
+
+Copy the example environment file:
 
 ```bash
-# unit tests
-$ npm run test
+# Windows PowerShell
+Copy-Item .env.example .env
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+# macOS / Linux / Git Bash
+cp .env.example .env
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+### 3. Generate Prisma Client
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run db:generate
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### 4. Start the API server
 
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+> **Current Storage Note:** The application currently binds **In-Memory repositories** in `RecipeModule.ts` so you can boot the API and test all Swagger endpoints immediately — even before starting Docker. Follow the [Docker & PostgreSQL Setup](#-docker--postgresql-prisma-7) section below to start PostgreSQL and apply migrations.
 
 ```bash
-$ npx @nestjs/observe link
+# Development (watch mode)
+npm run start:dev
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+Once running:
+- **API Base URL:** `http://localhost:3000`
+- **Swagger UI:** `http://localhost:3000/api/docs`
 
-Or do it by hand:
+---
+
+## 🔐 Environment Variables
+
+Defined in [`.env.example`](.env.example) (copy to `.env`; `.env` is excluded from Git):
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `PORT` | `3000` | HTTP server port |
+| `POSTGRES_USER` | `postgres` | PostgreSQL container username |
+| `POSTGRES_PASSWORD` | `postgres` | PostgreSQL container password |
+| `POSTGRES_DB` | `recipe_sharing_db` | PostgreSQL database name |
+| `POSTGRES_PORT` | `5432` | Host port mapped to PostgreSQL `5432` |
+| `DATABASE_URL` | `postgresql://postgres:postgres@localhost:5432/recipe_sharing_db?schema=public` | Prisma connection string |
+
+---
+
+## 🐳 Docker & PostgreSQL (Prisma 7)
+
+Make sure **Docker Desktop** is running, then run:
 
 ```bash
-$ npm install @nestjs/observe
+# 1. Start PostgreSQL 16 container in the background
+npm run db:up
+
+# 2. Create & apply the initial database migration (creates all 10 tables)
+npm run db:migrate -- --name init
+
+# 3. (Optional) Open Prisma Studio in the browser to inspect tables
+npm run db:studio
 ```
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+### Useful Docker & Prisma Commands
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+| Command | Description |
+| :--- | :--- |
+| `npm run db:up` | Start PostgreSQL container (`docker compose up -d`) |
+| `npm run db:down` | Stop PostgreSQL container (keeps volume data) |
+| `docker compose down -v` | Stop container and **wipe all database volume data** |
+| `docker compose logs -f postgres` | Tail PostgreSQL container logs |
+| `npx prisma validate` | Validate `prisma/schema.prisma` syntax & relations |
+| `npm run db:generate` | Regenerate Prisma Client into `src/generated/prisma` |
+| `npm run db:migrate -- --name <name>` | Create & apply a new schema migration |
+| `npm run db:studio` | Launch Prisma Studio GUI |
 
-## Resources
+### Database Schema Overview (`prisma/schema.prisma`)
 
-Check out a few resources that may come in handy when working with NestJS:
+All database tables & columns use PostgreSQL `snake_case` via `@map` / `@@map`:
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Table | Purpose & Key Constraints |
+| :--- | :--- |
+| `users` | Accounts, profile (`avatar_url`, `bio`), RBAC `role`, soft delete (`status`, `deleted_at`); unique `email` & `username` |
+| `recipes` | Core recipe data, unique `slug`, `difficulty`, `region`, `status`, `view_count`, soft delete; indexed for multi-criteria filtering |
+| `recipe_ingredients` | Structured ingredients (`name`, `amount`, `unit`) linked `1-N` to `recipes` (`CASCADE`) |
+| `recipe_steps` | Ordered step-by-step instructions (`step_number`, `instruction`, `image_url`); unique `(recipe_id, step_number)` |
+| `categories` & `tags` | Taxonomy tables linked `N-N` with `recipes` for landing page filters |
+| `bookmarks` | Personal cookbook (`user_id`, `recipe_id`, optional `note`); unique `(user_id, recipe_id)` |
+| `reviews` | 1–5 star ratings & comments with moderation `status` & soft delete; unique `(user_id, recipe_id)` |
+| `notifications` | In-app notifications (`type`, `title`, `message`, `reference_id`, `is_read`, `read_at`) |
+| `ai_token_logs` | Tracks AI Chef model & token consumption (`prompt_tokens`, `completion_tokens`, `total_tokens`) |
 
-## Support
+---
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## 🧭 Architecture & Naming Conventions
 
-## Stay in touch
+The backend uses **Hexagonal Architecture (Ports & Adapters)** inside `src/modules/recipes/`:
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```text
+HTTP Request
+  └─▶ Inbound Adapter   (adapters/in/web/*Controller.ts + DTOs)
+        └─▶ Inbound Port      (ports/in/<feature>/I*Service.ts & I*UseCase.ts)
+              └─▶ Application Service (application/*Service.ts)
+                    ├─▶ Domain Core         (domain/entities, enums, exceptions)
+                    └─▶ Outbound Port       (ports/out/<feature>/I*Repository.ts)
+                          └─▶ Outbound Adapter (adapters/out/persistence/*Repository.ts)
+```
 
-## License
+### Project Directory Layout
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```text
+recipe_sharing_be/
+├── docker-compose.yml            # PostgreSQL 16 Docker service
+├── prisma.config.ts              # Prisma 7 datasource & migration config
+├── prisma/
+│   └── schema.prisma             # 10-table PostgreSQL schema
+└── src/
+    ├── main.ts                   # NestJS bootstrap + Swagger setup (/api/docs)
+    ├── app.module.ts             # Root module
+    ├── generated/prisma/         # Auto-generated Prisma Client (gitignored)
+    ├── shared/prisma/
+    │   └── PrismaService.ts      # NestJS PrismaClient wrapper (@prisma/adapter-pg)
+    └── modules/recipes/
+        ├── RecipeModule.ts       # DI wiring (binds ports to adapters)
+        ├── domain/               # Pure TypeScript entities, enums, exceptions
+        │   ├── entities/         # recipe/, user/, bookmark/, review/, notification/
+        │   ├── enums/
+        │   └── exceptions/
+        ├── ports/
+        │   ├── in/               # I*Service.ts & granular I*UseCase.ts contracts
+        │   └── out/              # I*Repository.ts contracts
+        ├── application/          # *Service.ts implementations + unit specs
+        └── adapters/
+            ├── in/web/           # *Controller.ts + Swagger DTOs
+            └── out/persistence/  # InMemory*Repository.ts (swappable with Prisma*Repository)
+```
+
+### Naming Conventions (C# PascalCase Style)
+
+- **Every module file** uses **PascalCase** matching its primary exported symbol:
+  - **Port Interfaces (`I` prefix):** `IRecipeService.ts`, `ICreateRecipeUseCase.ts`, `IRecipeRepository.ts`, `IUserRepository.ts`, etc.
+  - **Domain & Concrete Classes (no `I` prefix):** `Recipe.ts`, `RecipeDifficulty.ts`, `RecipeNotFoundException.ts`, `RecipeService.ts`, `InMemoryRecipeRepository.ts`, `RecipeController.ts`, `CreateRecipeDto.ts`, `RecipeModule.ts`.
+  - **Unit Tests:** `<ClassName>.spec.ts` (e.g., `Recipe.spec.ts`, `RecipeService.spec.ts`).
+- **Dependency Inversion:** Controllers inject inbound `I*Service` interfaces via `Symbol` tokens (`RECIPE_SERVICE_PORT`, `USER_SERVICE_PORT`, etc.), never concrete service classes.
+- **ESM Imports:** Relative TypeScript imports end with `.js` (required by `moduleResolution: "nodenext"`).
+
+---
+
+## 🌐 API Endpoints Overview
+
+Interactive documentation and live request testing are available at **`http://localhost:3000/api/docs`**.
+
+| Tag | Base Path | Key Endpoints |
+| :--- | :--- | :--- |
+| **recipes** | `/recipes` | `POST /`, `GET /`, `GET /search` (filters + pagination), `GET /top`, `GET /slug/:slug`, `GET /:id`, `PATCH /:id`, `PATCH /:id/publish\|hide\|draft\|restore`, `DELETE /:id` |
+| **users** | `/users` | `POST /`, `GET /`, `GET /:id`, `PATCH /:id/profile\|avatar\|role\|ban\|unban\|restore`, `DELETE /:id` |
+| **bookmarks** | `/bookmarks` | `POST /`, `GET /user/:userId`, `GET /recipe/:recipeId/count`, `GET /check`, `GET /:id`, `PATCH /:id/note`, `DELETE /:id`, `DELETE /` |
+| **reviews** | `/reviews` | `POST /`, `GET /recipe/:recipeId`, `GET /recipe/:recipeId/summary`, `GET /user/:userId`, `GET /:id`, `PATCH /:id`, `PATCH /:id/hide\|show\|restore`, `DELETE /:id` |
+| **notifications** | `/notifications` | `POST /`, `POST /broadcast`, `GET /user/:userId`, `GET /user/:userId/unread-count`, `PATCH /user/:userId/read-all`, `GET /:id`, `PATCH /:id/read\|unread`, `DELETE /:id` |
+
+---
+
+## 🧪 Running, Testing & Code Quality
+
+```bash
+# Development & Production
+npm run start          # Start NestJS once
+npm run start:dev      # Watch mode
+npm run start:debug    # Debug + watch mode
+npm run build          # Compile TypeScript to dist/
+npm run start:prod     # Run compiled production build (node dist/main)
+
+# Tests (Vitest)
+npm run test           # Run all unit tests
+npm run test:watch     # Run unit tests in watch mode
+npm run test:cov       # Run unit tests with coverage report
+npm run test:e2e       # Run end-to-end tests
+
+# Linting & Formatting
+npm run lint           # Type-aware Oxlint across src/ and test/
+npm run format         # Format code with Prettier
+```
+
+---
+
+## 🗺️ Current Status & Roadmap
+
+- [x] Core Domain Entities, Enums & Exceptions (`Recipe`, `User`, `Bookmark`, `Review`, `Notification`)
+- [x] Inbound/Outbound Ports, Application Services, In-Memory Adapters & Swagger REST Controllers
+- [x] Docker PostgreSQL 16 + Prisma 7 Schema, Config & `PrismaService`
+- [ ] Prisma Outbound Repositories (`Prisma*Repository`) & database seeder (`prisma/seed.ts`)
+- [ ] Authentication & RBAC (JWT, `bcrypt`, `@Roles()`, Google OAuth)
+- [ ] Cloudinary Media Upload Adapter (`IMediaStorage`)
+- [ ] Context-Aware AI Chef Assistant (`IAiChefService` + Gemini API + Token Logging)
+
+---
+
+## 🔧 Troubleshooting
+
+- **`docker` command not found / cannot connect to Docker daemon**
+  - Install and launch **Docker Desktop** before running `npm run db:up`. Verify with `docker info`.
+- **Port `5432` is already in use**
+  - If you have a local PostgreSQL service running on `5432`, change `POSTGRES_PORT=5433` in `.env` and update `DATABASE_URL` to use `localhost:5433`, then rerun `npm run db:up`.
+- **Cannot find module `../../generated/prisma/client.js`**
+  - Run `npm run db:generate` to regenerate the Prisma Client into `src/generated/prisma` (this folder is gitignored on fresh clones).
+- **`DATABASE_URL environment variable is not set`**
+  - Ensure `.env` exists in `recipe_sharing_be/` (copied from `.env.example`) and contains a valid `DATABASE_URL`.

@@ -1,0 +1,238 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==================== Enums ====================
+
+enum UserRole {
+  USER
+  CHEF
+  MODERATOR
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BANNED
+  DELETED
+}
+
+enum RecipeDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum RecipeStatus {
+  DRAFT
+  PUBLISHED
+  HIDDEN
+  DELETED
+}
+
+enum ReviewStatus {
+  VISIBLE
+  HIDDEN
+  DELETED
+}
+
+enum NotificationType {
+  RECIPE_PUBLISHED
+  NEW_REVIEW
+  REVIEW_MODERATED
+  SYSTEM_ANNOUNCEMENT
+  ACCOUNT_STATUS
+}
+
+// ==================== Core Models ====================
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  username     String     @unique
+  passwordHash String     @map("password_hash")
+  displayName  String     @map("display_name")
+  avatarUrl    String?    @map("avatar_url")
+  bio          String?    @db.Text
+  phoneNumber  String?    @map("phone_number")
+  role         UserRole   @default(USER)
+  status       UserStatus @default(ACTIVE)
+  deletedAt    DateTime?  @map("deleted_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  recipes       Recipe[]
+  bookmarks     Bookmark[]
+  reviews       Review[]
+  notifications Notification[]
+  aiTokenLogs   AiTokenLog[]
+
+  @@index([status])
+  @@index([role])
+  @@map("users")
+}
+
+model Recipe {
+  id                 String           @id @default(uuid())
+  title              String
+  slug               String           @unique
+  description        String           @db.Text
+  thumbnailUrl       String?          @map("thumbnail_url")
+  videoUrl           String?          @map("video_url")
+  cookingTimeMinutes Int              @map("cooking_time_minutes")
+  difficulty         RecipeDifficulty @default(MEDIUM)
+  servings           Int
+  region             String?
+  status             RecipeStatus     @default(DRAFT)
+  viewCount          Int              @default(0) @map("view_count")
+  authorId           String           @map("author_id")
+  deletedAt          DateTime?        @map("deleted_at")
+  createdAt          DateTime         @default(now()) @map("created_at")
+  updatedAt          DateTime         @updatedAt @map("updated_at")
+
+  author      User               @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  ingredients RecipeIngredient[]
+  steps       RecipeStep[]
+  categories  Category[]
+  tags        Tag[]
+  bookmarks   Bookmark[]
+  reviews     Review[]
+  aiTokenLogs AiTokenLog[]
+
+  @@index([status, createdAt])
+  @@index([difficulty])
+  @@index([region])
+  @@index([cookingTimeMinutes])
+  @@index([viewCount])
+  @@index([authorId])
+  @@map("recipes")
+}
+
+model RecipeIngredient {
+  id       String @id @default(uuid())
+  recipeId String @map("recipe_id")
+  name     String
+  amount   Float
+  unit     String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([recipeId])
+  @@index([name])
+  @@map("recipe_ingredients")
+}
+
+model RecipeStep {
+  id          String  @id @default(uuid())
+  recipeId    String  @map("recipe_id")
+  stepNumber  Int     @map("step_number")
+  instruction String  @db.Text
+  imageUrl    String? @map("image_url")
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, stepNumber])
+  @@map("recipe_steps")
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  recipes Recipe[]
+
+  @@map("categories")
+}
+
+model Tag {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  recipes Recipe[]
+
+  @@map("tags")
+}
+
+model Bookmark {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  recipeId  String   @map("recipe_id")
+  note      String?  @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recipeId])
+  @@index([userId, createdAt])
+  @@index([recipeId])
+  @@map("bookmarks")
+}
+
+model Review {
+  id        String       @id @default(uuid())
+  userId    String       @map("user_id")
+  recipeId  String       @map("recipe_id")
+  rating    Int
+  comment   String?      @db.VarChar(2000)
+  status    ReviewStatus @default(VISIBLE)
+  deletedAt DateTime?    @map("deleted_at")
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, recipeId])
+  @@index([recipeId, status])
+  @@index([userId])
+  @@map("reviews")
+}
+
+model Notification {
+  id          String           @id @default(uuid())
+  userId      String           @map("user_id")
+  type        NotificationType
+  title       String           @db.VarChar(200)
+  message     String           @db.VarChar(1000)
+  referenceId String?          @map("reference_id")
+  isRead      Boolean          @default(false) @map("is_read")
+  readAt      DateTime?        @map("read_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model AiTokenLog {
+  id               String   @id @default(uuid())
+  userId           String?  @map("user_id")
+  recipeId         String?  @map("recipe_id")
+  model            String
+  promptTokens     Int      @map("prompt_tokens")
+  completionTokens Int      @map("completion_tokens")
+  totalTokens      Int      @map("total_tokens")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  recipe Recipe? @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId])
+  @@index([recipeId])
+  @@map("ai_token_logs")
+}
