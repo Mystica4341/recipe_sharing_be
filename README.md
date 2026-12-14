@@ -90,7 +90,10 @@ npm run db:up
 # 2. Create & apply the initial database migration (creates all 10 tables)
 npm run db:migrate -- --name init
 
-# 3. (Optional) Open Prisma Studio in the browser to inspect tables
+# 3. Seed sample data (Admin/Chef/User accounts, categories, tags, recipes, reviews, etc.)
+npm run db:seed
+
+# 4. (Optional) Open Prisma Studio in the browser to inspect tables
 npm run db:studio
 ```
 
@@ -105,6 +108,7 @@ npm run db:studio
 | `npx prisma validate` | Validate `prisma/schema.prisma` syntax & relations |
 | `npm run db:generate` | Regenerate Prisma Client into `src/generated/prisma` |
 | `npm run db:migrate -- --name <name>` | Create & apply a new schema migration |
+| `npm run db:seed` | Seed sample data (`prisma/seed.ts`, safe to re-run) |
 | `npm run db:studio` | Launch Prisma Studio GUI |
 
 ### Database Schema Overview (`prisma/schema.prisma`)
