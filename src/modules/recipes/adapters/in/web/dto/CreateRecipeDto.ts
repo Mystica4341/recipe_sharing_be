@@ -103,17 +103,19 @@ export class CreateRecipeDto {
   })
   tags?: string[];
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: [CreateRecipeIngredientDto],
-    description: 'Danh sách nguyên liệu có cấu trúc (Tên + Định lượng + Đơn vị)',
+    description:
+      'Danh sách nguyên liệu có cấu trúc (tùy chọn — có thể thêm riêng qua /recipes/:recipeId/ingredients)',
   })
-  ingredients!: CreateRecipeIngredientDto[];
+  ingredients?: CreateRecipeIngredientDto[];
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: [CreateRecipeStepDto],
-    description: 'Danh sách các bước hướng dẫn nấu chi tiết',
+    description:
+      'Danh sách các bước hướng dẫn nấu chi tiết (tùy chọn — có thể thêm riêng qua /recipes/:recipeId/steps)',
   })
-  steps!: CreateRecipeStepDto[];
+  steps?: CreateRecipeStepDto[];
 
   @ApiProperty({
     example: 'admin-user-id',

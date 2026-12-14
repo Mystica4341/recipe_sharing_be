@@ -73,23 +73,21 @@ describe('RecipeService (Application Layer & Use Cases)', () => {
   });
 
   describe('UpdateRecipeUseCase', () => {
-    it('should update recipe details, ingredients, and steps', async () => {
+    it('should update recipe metadata without overwriting ingredients or steps', async () => {
       const created = await service.create(phoCommand);
 
       const updated = await service.update(created.id, {
         title: 'Phở Bò Gia Truyền',
         cookingTimeMinutes: 90,
         difficulty: RecipeDifficulty.HARD,
-        ingredients: [{ name: 'Xương ống bò', amount: 1, unit: 'kg' }],
-        steps: [{ stepNumber: 1, instruction: 'Ninh xương 6 tiếng' }],
       });
 
       expect(updated.title).toBe('Phở Bò Gia Truyền');
       expect(updated.slug).toBe('pho-bo-gia-truyen');
       expect(updated.cookingTimeMinutes).toBe(90);
       expect(updated.difficulty).toBe(RecipeDifficulty.HARD);
-      expect(updated.ingredients).toHaveLength(1);
-      expect(updated.steps).toHaveLength(1);
+      expect(updated.ingredients).toHaveLength(2);
+      expect(updated.steps).toHaveLength(2);
     });
 
     it('should reject update when target slug belongs to another recipe without mutating existing entity', async () => {

@@ -113,4 +113,91 @@ describe('Live PostgreSQL APIs (e2e)', () => {
     await request(app.getHttpServer()).delete(`/categories/${createdId}`).expect(204);
     await request(app.getHttpServer()).get(`/categories/${createdId}`).expect(404);
   });
+
+  it('GET / POST / PATCH / DELETE /tags works end-to-end against PostgreSQL', async () => {
+    const listRes = await request(app.getHttpServer()).get('/tags').expect(200);
+    expect(listRes.body.length).toBeGreaterThanOrEqual(6);
+    expect(listRes.body.some((t: { slug: string }) => t.slug === 'traditional')).toBe(true);
+
+    const createRes = await request(app.getHttpServer())
+      .post('/tags')
+      .send({ name: 'Món Tết E2E' })
+      .expect(201);
+    const createdId = createRes.body.id;
+    expect(createRes.body.slug).toBe('mon-tet-e2e');
+
+    const updateRes = await request(app.getHttpServer())
+      .patch(`/tags/${createdId}`)
+      .send({ name: 'Món Tết Updated' })
+      .expect(200);
+    expect(updateRes.body.slug).toBe('mon-tet-updated');
+
+    await request(app.getHttpServer()).delete(`/tags/${createdId}`).expect(204);
+  });
+
+  it('RecipeIngredient & RecipeStep sub-APIs (including reorder) auto-map into GET /recipes/:id', async () => {
+    const phoRes = await request(app.getHttpServer())
+      .get('/recipes/slug/pho-bo-ha-noi')
+      .expect(200);
+    const recipeId: string = phoRes.body.id;
+    const initialIngredientsCount = phoRes.body.ingredients.length;
+    const initialStepsCount = phoRes.body.steps.length;
+
+    // 1. Add, update, verify auto-map in GET /recipes/:id, and delete an ingredient
+    const addIngRes = await request(app.getHttpServer())
+      .post(`/recipes/${recipeId}/ingredients`)
+      .send({ name: 'Hành lá E2E', amount: 50, unit: 'g' })
+      .expect(201);
+    const addedIngId: string = addIngRes.body.id;
+
+    await request(app.getHttpServer())
+      .patch(`/recipes/${recipeId}/ingredients/${addedIngId}`)
+      .send({ amount: 80 })
+      .expect(200);
+
+    const afterAddIng = await request(app.getHttpServer()).get(`/recipes/${recipeId}`).expect(200);
+    expect(afterAddIng.body.ingredients.length).toBe(initialIngredientsCount + 1);
+    const mappedIng = afterAddIng.body.ingredients.find((i: { id: string }) => i.id === addedIngId);
+    expect(mappedIng.amount).toBe(80);
+
+    await request(app.getHttpServer())
+      .delete(`/recipes/${recipeId}/ingredients/${addedIngId}`)
+      .expect(204);
+
+    // 2. Add step with auto stepNumber, reorder via transaction, verify auto-map, and clean up
+    const addStepRes = await request(app.getHttpServer())
+      .post(`/recipes/${recipeId}/steps`)
+      .send({ instruction: 'Bước thử nghiệm E2E' })
+      .expect(201);
+    const addedStepId: string = addStepRes.body.id;
+    expect(addStepRes.body.stepNumber).toBe(initialStepsCount + 1);
+
+    const stepsRes = await request(app.getHttpServer())
+      .get(`/recipes/${recipeId}/steps`)
+      .expect(200);
+    const originalOrder: string[] = stepsRes.body.map((s: { id: string }) => s.id);
+    const reversedOrder = [...originalOrder].reverse();
+
+    const reorderedRes = await request(app.getHttpServer())
+      .patch(`/recipes/${recipeId}/steps/reorder`)
+      .send({ stepIds: reversedOrder })
+      .expect(200);
+    expect(reorderedRes.body[0].id).toBe(addedStepId);
+    expect(reorderedRes.body[0].stepNumber).toBe(1);
+
+    // Verify GET /recipes/:id auto-maps the reordered steps
+    const afterReorder = await request(app.getHttpServer())
+      .get(`/recipes/${recipeId}`)
+      .expect(200);
+    expect(afterReorder.body.steps[0].id).toBe(addedStepId);
+
+    // Restore original order and delete the temporary E2E step
+    await request(app.getHttpServer())
+      .patch(`/recipes/${recipeId}/steps/reorder`)
+      .send({ stepIds: originalOrder })
+      .expect(200);
+    await request(app.getHttpServer())
+      .delete(`/recipes/${recipeId}/steps/${addedStepId}`)
+      .expect(204);
+  });
 });

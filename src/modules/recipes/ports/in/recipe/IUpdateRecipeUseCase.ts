@@ -1,9 +1,5 @@
 import { Recipe } from '../../../domain/entities/recipe/Recipe.js';
 import { RecipeDifficulty } from '../../../domain/enums/recipe/RecipeDifficulty.js';
-import {
-  CreateRecipeIngredientInput,
-  CreateRecipeStepInput,
-} from './ICreateRecipeUseCase.js';
 
 export interface UpdateRecipeCommand {
   title?: string;
@@ -17,8 +13,6 @@ export interface UpdateRecipeCommand {
   region?: string | null;
   categories?: string[];
   tags?: string[];
-  ingredients?: CreateRecipeIngredientInput[];
-  steps?: CreateRecipeStepInput[];
 }
 
 export const UPDATE_RECIPE_USE_CASE = Symbol('UPDATE_RECIPE_USE_CASE');

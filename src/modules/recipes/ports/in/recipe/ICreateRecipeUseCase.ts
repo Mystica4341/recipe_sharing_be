@@ -25,8 +25,8 @@ export interface CreateRecipeCommand {
   region?: string | null;
   categories?: string[];
   tags?: string[];
-  ingredients: CreateRecipeIngredientInput[];
-  steps: CreateRecipeStepInput[];
+  ingredients?: CreateRecipeIngredientInput[];
+  steps?: CreateRecipeStepInput[];
   authorId: string;
 }
 

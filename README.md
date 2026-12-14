@@ -189,8 +189,11 @@ Interactive documentation and live request testing are available at **`http://lo
 
 | Tag | Base Path | Key Endpoints |
 | :--- | :--- | :--- |
-| **recipes** | `/recipes` | `POST /`, `GET /`, `GET /search` (filters + pagination), `GET /top`, `GET /slug/:slug`, `GET /:id`, `PATCH /:id`, `PATCH /:id/publish\|hide\|draft\|restore`, `DELETE /:id` |
+| **recipes** | `/recipes` | `POST /`, `GET /`, `GET /search` (filters + pagination), `GET /top`, `GET /slug/:slug`, `GET /:id`, `PATCH /:id` (metadata), `PATCH /:id/publish\|hide\|draft\|restore`, `DELETE /:id` |
+| **recipe-ingredients** | `/recipes/:recipeId/ingredients` | `GET /`, `POST /`, `PATCH /:id`, `DELETE /:id` |
+| **recipe-steps** | `/recipes/:recipeId/steps` | `GET /`, `POST /` (auto `stepNumber`), `PATCH /reorder`, `PATCH /:id`, `DELETE /:id` |
 | **categories** | `/categories` | `POST /`, `GET /`, `GET /slug/:slug`, `GET /:id`, `PATCH /:id`, `DELETE /:id` |
+| **tags** | `/tags` | `POST /`, `GET /`, `GET /slug/:slug`, `GET /:id`, `PATCH /:id`, `DELETE /:id` |
 | **users** | `/users` | `POST /`, `GET /`, `GET /:id`, `PATCH /:id/profile\|avatar\|role\|ban\|unban\|restore`, `DELETE /:id` |
 | **bookmarks** | `/bookmarks` | `POST /`, `GET /user/:userId`, `GET /recipe/:recipeId/count`, `GET /check`, `GET /:id`, `PATCH /:id/note`, `DELETE /:id`, `DELETE /` |
 | **reviews** | `/reviews` | `POST /`, `GET /recipe/:recipeId`, `GET /recipe/:recipeId/summary`, `GET /user/:userId`, `GET /:id`, `PATCH /:id`, `PATCH /:id/hide\|show\|restore`, `DELETE /:id` |

@@ -45,8 +45,8 @@ export class RecipeService implements IRecipeService {
       region: command.region,
       categories: command.categories,
       tags: command.tags,
-      ingredients: command.ingredients.map((item) => new RecipeIngredient(item)),
-      steps: command.steps.map((step) => new RecipeStep(step)),
+      ingredients: (command.ingredients ?? []).map((item) => new RecipeIngredient(item)),
+      steps: (command.steps ?? []).map((step) => new RecipeStep(step)),
       authorId: command.authorId,
     });
 
@@ -91,14 +91,6 @@ export class RecipeService implements IRecipeService {
       categories: command.categories,
       tags: command.tags,
     });
-
-    if (command.ingredients !== undefined) {
-      recipe.updateIngredients(command.ingredients.map((item) => new RecipeIngredient(item)));
-    }
-
-    if (command.steps !== undefined) {
-      recipe.updateSteps(command.steps.map((step) => new RecipeStep(step)));
-    }
 
     return await this.recipeRepository.save(recipe);
   }

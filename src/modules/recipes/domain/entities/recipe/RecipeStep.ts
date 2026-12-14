@@ -2,6 +2,7 @@ import { InvalidRecipeDataException } from '../../exceptions/recipe/InvalidRecip
 
 export interface RecipeStepProperties {
   id?: string;
+  recipeId?: string;
   stepNumber: number;
   instruction: string;
   imageUrl?: string | null;
@@ -9,6 +10,7 @@ export interface RecipeStepProperties {
 
 export class RecipeStep {
   private readonly _id: string;
+  private readonly _recipeId: string | null;
   private _stepNumber: number;
   private _instruction: string;
   private _imageUrl: string | null;
@@ -16,6 +18,7 @@ export class RecipeStep {
   constructor(props: RecipeStepProperties) {
     this.validate(props);
     this._id = props.id ?? crypto.randomUUID();
+    this._recipeId = props.recipeId?.trim() ? props.recipeId.trim() : null;
     this._stepNumber = props.stepNumber;
     this._instruction = props.instruction.trim();
     this._imageUrl = props.imageUrl ? props.imageUrl.trim() : null;
@@ -34,6 +37,10 @@ export class RecipeStep {
     return this._id;
   }
 
+  get recipeId(): string | null {
+    return this._recipeId;
+  }
+
   get stepNumber(): number {
     return this._stepNumber;
   }
@@ -44,5 +51,23 @@ export class RecipeStep {
 
   get imageUrl(): string | null {
     return this._imageUrl;
+  }
+
+  update(params: { stepNumber?: number; instruction?: string; imageUrl?: string | null }): void {
+    if (params.stepNumber !== undefined) {
+      if (!Number.isInteger(params.stepNumber) || params.stepNumber <= 0) {
+        throw new InvalidRecipeDataException('Step number must be a positive integer');
+      }
+      this._stepNumber = params.stepNumber;
+    }
+    if (params.instruction !== undefined) {
+      if (params.instruction.trim().length === 0) {
+        throw new InvalidRecipeDataException('Step instruction cannot be empty');
+      }
+      this._instruction = params.instruction.trim();
+    }
+    if (params.imageUrl !== undefined) {
+      this._imageUrl = params.imageUrl ? params.imageUrl.trim() : null;
+    }
   }
 }

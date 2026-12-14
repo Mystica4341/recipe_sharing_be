@@ -97,24 +97,6 @@ export class RecipeRepository implements IRecipeRepository {
           set: [],
           connectOrCreate: tagConnections,
         },
-        ingredients: {
-          deleteMany: {},
-          create: recipe.ingredients.map((item) => ({
-            id: item.id,
-            name: item.name,
-            amount: item.amount,
-            unit: item.unit,
-          })),
-        },
-        steps: {
-          deleteMany: {},
-          create: recipe.steps.map((step) => ({
-            id: step.id,
-            stepNumber: step.stepNumber,
-            instruction: step.instruction,
-            imageUrl: step.imageUrl,
-          })),
-        },
       },
       include: RECIPE_INCLUDE,
     });
@@ -285,6 +267,7 @@ export class RecipeRepository implements IRecipeRepository {
         (ing) =>
           new RecipeIngredient({
             id: ing.id,
+            recipeId: ing.recipeId,
             name: ing.name,
             amount: ing.amount,
             unit: ing.unit,
@@ -294,6 +277,7 @@ export class RecipeRepository implements IRecipeRepository {
         (step) =>
           new RecipeStep({
             id: step.id,
+            recipeId: step.recipeId,
             stepNumber: step.stepNumber,
             instruction: step.instruction,
             imageUrl: step.imageUrl,

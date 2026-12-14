@@ -1,9 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { RecipeDifficulty } from '../../../../domain/enums/recipe/RecipeDifficulty.js';
-import {
-  CreateRecipeIngredientDto,
-  CreateRecipeStepDto,
-} from './CreateRecipeDto.js';
 
 export class UpdateRecipeDto {
   @ApiPropertyOptional({ example: 'Phở Bò Gia Truyền', description: 'Tên món ăn mới' })
@@ -44,10 +40,4 @@ export class UpdateRecipeDto {
 
   @ApiPropertyOptional({ example: ['Beef', 'Weekend'], type: [String] })
   tags?: string[];
-
-  @ApiPropertyOptional({ type: [CreateRecipeIngredientDto] })
-  ingredients?: CreateRecipeIngredientDto[];
-
-  @ApiPropertyOptional({ type: [CreateRecipeStepDto] })
-  steps?: CreateRecipeStepDto[];
 }
