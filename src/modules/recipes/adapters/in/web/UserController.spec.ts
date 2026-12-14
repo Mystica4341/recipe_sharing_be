@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { UserController } from './UserController.js';
 import { UserService } from '../../../application/UserService.js';
-import { InMemoryUserRepository } from '../../out/persistence/InMemoryUserRepository.js';
+import { FakeUserRepository } from '../../../../../../test/fakes/FakeRepositories.js';
 import { UserRole } from '../../../domain/enums/user/UserRole.js';
 import { UserStatus } from '../../../domain/enums/user/UserStatus.js';
 
@@ -23,7 +23,7 @@ describe('UserController (Inbound Web Adapter)', () => {
   };
 
   beforeEach(() => {
-    const repository = new InMemoryUserRepository();
+    const repository = new FakeUserRepository();
     const service = new UserService(repository);
     controller = new UserController(service);
   });

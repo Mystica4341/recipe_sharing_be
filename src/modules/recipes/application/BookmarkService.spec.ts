@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { BookmarkService } from './BookmarkService.js';
-import { InMemoryBookmarkRepository } from '../adapters/out/persistence/InMemoryBookmarkRepository.js';
-import { InMemoryUserRepository } from '../adapters/out/persistence/InMemoryUserRepository.js';
-import { InMemoryRecipeRepository } from '../adapters/out/persistence/InMemoryRecipeRepository.js';
+import { FakeBookmarkRepository } from '../../../../test/fakes/FakeRepositories.js';
+import { FakeUserRepository } from '../../../../test/fakes/FakeRepositories.js';
+import { FakeRecipeRepository } from '../../../../test/fakes/FakeRepositories.js';
 import { User } from '../domain/entities/user/User.js';
 import { Recipe } from '../domain/entities/recipe/Recipe.js';
 import { RecipeIngredient } from '../domain/entities/recipe/RecipeIngredient.js';
@@ -15,15 +15,15 @@ import { RecipeNotFoundException } from '../domain/exceptions/recipe/RecipeNotFo
 
 describe('BookmarkService (Application Layer & Use Cases)', () => {
   let service: BookmarkService;
-  let userRepo: InMemoryUserRepository;
-  let recipeRepo: InMemoryRecipeRepository;
+  let userRepo: FakeUserRepository;
+  let recipeRepo: FakeRecipeRepository;
   let user: User;
   let recipe: Recipe;
 
   beforeEach(async () => {
-    const bookmarkRepo = new InMemoryBookmarkRepository();
-    userRepo = new InMemoryUserRepository();
-    recipeRepo = new InMemoryRecipeRepository();
+    const bookmarkRepo = new FakeBookmarkRepository();
+    userRepo = new FakeUserRepository();
+    recipeRepo = new FakeRecipeRepository();
     service = new BookmarkService(bookmarkRepo, userRepo, recipeRepo);
 
     user = new User({

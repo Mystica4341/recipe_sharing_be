@@ -6,7 +6,7 @@ import { NotificationType } from '../../../domain/enums/notification/Notificatio
 import type { Notification as PrismaNotification } from '../../../../../generated/prisma/client.js';
 
 @Injectable()
-export class PrismaNotificationRepository implements INotificationRepository {
+export class NotificationRepository implements INotificationRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async save(notification: Notification): Promise<Notification> {

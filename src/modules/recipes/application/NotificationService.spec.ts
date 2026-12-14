@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { NotificationService } from './NotificationService.js';
-import { InMemoryNotificationRepository } from '../adapters/out/persistence/InMemoryNotificationRepository.js';
-import { InMemoryUserRepository } from '../adapters/out/persistence/InMemoryUserRepository.js';
+import { FakeNotificationRepository } from '../../../../test/fakes/FakeRepositories.js';
+import { FakeUserRepository } from '../../../../test/fakes/FakeRepositories.js';
 import { User } from '../domain/entities/user/User.js';
 import { NotificationType } from '../domain/enums/notification/NotificationType.js';
 import { UserNotFoundException } from '../domain/exceptions/user/UserNotFoundException.js';
@@ -10,13 +10,13 @@ import { NotificationAccessDeniedException } from '../domain/exceptions/notifica
 
 describe('NotificationService (Application Layer & Use Cases)', () => {
   let service: NotificationService;
-  let userRepo: InMemoryUserRepository;
+  let userRepo: FakeUserRepository;
   let activeUser: User;
   let bannedUser: User;
 
   beforeEach(async () => {
-    const notificationRepo = new InMemoryNotificationRepository();
-    userRepo = new InMemoryUserRepository();
+    const notificationRepo = new FakeNotificationRepository();
+    userRepo = new FakeUserRepository();
     service = new NotificationService(notificationRepo, userRepo);
 
     activeUser = new User({

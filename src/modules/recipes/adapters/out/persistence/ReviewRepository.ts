@@ -9,7 +9,7 @@ import { ReviewStatus } from '../../../domain/enums/review/ReviewStatus.js';
 import type { Review as PrismaReview } from '../../../../../generated/prisma/client.js';
 
 @Injectable()
-export class PrismaReviewRepository implements IReviewRepository {
+export class ReviewRepository implements IReviewRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async save(review: Review): Promise<Review> {

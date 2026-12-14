@@ -7,9 +7,9 @@ import {
 } from '@nestjs/common';
 import { BookmarkController } from './BookmarkController.js';
 import { BookmarkService } from '../../../application/BookmarkService.js';
-import { InMemoryBookmarkRepository } from '../../out/persistence/InMemoryBookmarkRepository.js';
-import { InMemoryUserRepository } from '../../out/persistence/InMemoryUserRepository.js';
-import { InMemoryRecipeRepository } from '../../out/persistence/InMemoryRecipeRepository.js';
+import { FakeBookmarkRepository } from '../../../../../../test/fakes/FakeRepositories.js';
+import { FakeUserRepository } from '../../../../../../test/fakes/FakeRepositories.js';
+import { FakeRecipeRepository } from '../../../../../../test/fakes/FakeRepositories.js';
 import { User } from '../../../domain/entities/user/User.js';
 import { Recipe } from '../../../domain/entities/recipe/Recipe.js';
 import { RecipeIngredient } from '../../../domain/entities/recipe/RecipeIngredient.js';
@@ -21,9 +21,9 @@ describe('BookmarkController (Inbound Web Adapter)', () => {
   let recipe: Recipe;
 
   beforeEach(async () => {
-    const bookmarkRepo = new InMemoryBookmarkRepository();
-    const userRepo = new InMemoryUserRepository();
-    const recipeRepo = new InMemoryRecipeRepository();
+    const bookmarkRepo = new FakeBookmarkRepository();
+    const userRepo = new FakeUserRepository();
+    const recipeRepo = new FakeRecipeRepository();
     const service = new BookmarkService(bookmarkRepo, userRepo, recipeRepo);
     controller = new BookmarkController(service);
 

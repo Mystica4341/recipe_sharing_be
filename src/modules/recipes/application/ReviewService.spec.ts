@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ReviewService } from './ReviewService.js';
-import { InMemoryReviewRepository } from '../adapters/out/persistence/InMemoryReviewRepository.js';
-import { InMemoryUserRepository } from '../adapters/out/persistence/InMemoryUserRepository.js';
-import { InMemoryRecipeRepository } from '../adapters/out/persistence/InMemoryRecipeRepository.js';
+import { FakeReviewRepository } from '../../../../test/fakes/FakeRepositories.js';
+import { FakeUserRepository } from '../../../../test/fakes/FakeRepositories.js';
+import { FakeRecipeRepository } from '../../../../test/fakes/FakeRepositories.js';
 import { User } from '../domain/entities/user/User.js';
 import { Recipe } from '../domain/entities/recipe/Recipe.js';
 import { RecipeIngredient } from '../domain/entities/recipe/RecipeIngredient.js';
@@ -21,9 +21,9 @@ describe('ReviewService (Application Layer & Use Cases)', () => {
   let recipe: Recipe;
 
   beforeEach(async () => {
-    const reviewRepo = new InMemoryReviewRepository();
-    const userRepo = new InMemoryUserRepository();
-    const recipeRepo = new InMemoryRecipeRepository();
+    const reviewRepo = new FakeReviewRepository();
+    const userRepo = new FakeUserRepository();
+    const recipeRepo = new FakeRecipeRepository();
     service = new ReviewService(reviewRepo, userRepo, recipeRepo);
 
     user = new User({

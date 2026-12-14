@@ -7,7 +7,7 @@ import { UserStatus } from '../../../domain/enums/user/UserStatus.js';
 import type { User as PrismaUser } from '../../../../../generated/prisma/client.js';
 
 @Injectable()
-export class PrismaUserRepository implements IUserRepository {
+export class UserRepository implements IUserRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async save(user: User): Promise<User> {

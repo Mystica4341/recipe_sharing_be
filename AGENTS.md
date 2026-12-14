@@ -37,7 +37,7 @@ This backend follows **Hexagonal Architecture (Ports & Adapters)** inside `src/m
   - Domain Enums (`domain/enums/<feature>/`): `RecipeDifficulty.ts`, `RecipeStatus.ts`, `UserRole.ts`, etc.
   - Domain Exceptions (`domain/exceptions/<feature>/`): `RecipeNotFoundException.ts`, `InvalidRecipeDataException.ts`, etc.
   - Application Services (`application/`): `RecipeService.ts` (`implements IRecipeService`).
-  - Outbound Adapters (`adapters/out/`): `InMemoryRecipeRepository.ts`, `PrismaRecipeRepository.ts` (`implements IRecipeRepository`).
+  - Outbound Adapters (`adapters/out/`): `RecipeRepository.ts`, `UserRepository.ts`, `CategoryRepository.ts`, `BookmarkRepository.ts`, `ReviewRepository.ts`, `NotificationRepository.ts` (`implements I<Name>Repository`).
   - Inbound Adapters (`adapters/in/web/`): `RecipeController.ts`, `dto/CreateRecipeDto.ts`, `dto/RecipeResponseDto.ts`. Controllers must inject inbound port interfaces (`@Inject(RECIPE_SERVICE_PORT) recipeService: IRecipeService`), never depend directly on concrete service classes.
   - Modules: `RecipeModule.ts`.
   - Unit Tests: `<ClassName>.spec.ts` (e.g., `Recipe.spec.ts`, `RecipeService.spec.ts`).

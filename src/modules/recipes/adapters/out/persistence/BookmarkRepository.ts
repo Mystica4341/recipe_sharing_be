@@ -5,7 +5,7 @@ import { Bookmark } from '../../../domain/entities/bookmark/Bookmark.js';
 import type { Bookmark as PrismaBookmark } from '../../../../../generated/prisma/client.js';
 
 @Injectable()
-export class PrismaBookmarkRepository implements IBookmarkRepository {
+export class BookmarkRepository implements IBookmarkRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async save(bookmark: Bookmark): Promise<Bookmark> {

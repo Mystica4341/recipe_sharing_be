@@ -25,7 +25,7 @@ type PrismaRecipeWithRelations = Prisma.RecipeGetPayload<{
 }>;
 
 @Injectable()
-export class PrismaRecipeRepository implements IRecipeRepository {
+export class RecipeRepository implements IRecipeRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async save(recipe: Recipe): Promise<Recipe> {

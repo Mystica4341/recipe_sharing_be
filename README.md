@@ -51,7 +51,7 @@ npm run db:generate
 
 ### 4. Start the API server
 
-> **Database Connection:** `RecipeModule.ts` is wired to **Prisma PostgreSQL repositories** (`Prisma*Repository`), so make sure Docker PostgreSQL is running (`npm run db:up`), migrated (`npm run db:migrate`), and seeded (`npm run db:seed`) before starting the API.
+> **Database Connection:** `RecipeModule.ts` is wired to **PostgreSQL repositories via Prisma** (`RecipeRepository`, `UserRepository`, `CategoryRepository`, `BookmarkRepository`, `ReviewRepository`, `NotificationRepository`), so make sure Docker PostgreSQL is running (`npm run db:up`), migrated (`npm run db:migrate`), and seeded (`npm run db:seed`) before starting the API.
 
 ```bash
 # Development (watch mode)
@@ -169,14 +169,14 @@ recipe_sharing_be/
         ├── application/          # *Service.ts implementations + unit specs
         └── adapters/
             ├── in/web/           # *Controller.ts + Swagger DTOs
-            └── out/persistence/  # InMemory*Repository.ts (swappable with Prisma*Repository)
+            └── out/persistence/  # *Repository.ts (PostgreSQL via Prisma)
 ```
 
 ### Naming Conventions (C# PascalCase Style)
 
 - **Every module file** uses **PascalCase** matching its primary exported symbol:
   - **Port Interfaces (`I` prefix):** `IRecipeService.ts`, `ICreateRecipeUseCase.ts`, `IRecipeRepository.ts`, `IUserRepository.ts`, etc.
-  - **Domain & Concrete Classes (no `I` prefix):** `Recipe.ts`, `RecipeDifficulty.ts`, `RecipeNotFoundException.ts`, `RecipeService.ts`, `InMemoryRecipeRepository.ts`, `RecipeController.ts`, `CreateRecipeDto.ts`, `RecipeModule.ts`.
+  - **Domain & Concrete Classes (no `I` prefix):** `Recipe.ts`, `RecipeDifficulty.ts`, `RecipeNotFoundException.ts`, `RecipeService.ts`, `RecipeRepository.ts`, `RecipeController.ts`, `CreateRecipeDto.ts`, `RecipeModule.ts`.
   - **Unit Tests:** `<ClassName>.spec.ts` (e.g., `Recipe.spec.ts`, `RecipeService.spec.ts`).
 - **Dependency Inversion:** Controllers inject inbound `I*Service` interfaces via `Symbol` tokens (`RECIPE_SERVICE_PORT`, `USER_SERVICE_PORT`, etc.), never concrete service classes.
 - **ESM Imports:** Relative TypeScript imports end with `.js` (required by `moduleResolution: "nodenext"`).
@@ -225,7 +225,7 @@ npm run format         # Format code with Prettier
 
 - [x] Core Domain Entities, Enums & Exceptions (`Recipe`, `Category`, `User`, `Bookmark`, `Review`, `Notification`)
 - [x] Inbound/Outbound Ports, Application Services & Swagger REST Controllers
-- [x] Docker PostgreSQL 16 + Prisma 7 Schema, `PrismaService`, `Prisma*Repository` adapters & Seeder (`prisma/seed.ts`)
+- [x] Docker PostgreSQL 16 + Prisma 7 Schema, `PrismaService`, `*Repository` adapters & Seeder (`prisma/seed.ts`)
 - [ ] Authentication & RBAC (JWT, `bcrypt`, `@Roles()`, Google OAuth)
 - [ ] Cloudinary Media Upload Adapter (`IMediaStorage`)
 - [ ] Context-Aware AI Chef Assistant (`IAiChefService` + Gemini API + Token Logging)

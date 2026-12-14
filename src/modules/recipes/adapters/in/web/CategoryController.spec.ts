@@ -6,13 +6,13 @@ import {
 } from '@nestjs/common';
 import { CategoryController } from './CategoryController.js';
 import { CategoryService } from '../../../application/CategoryService.js';
-import { InMemoryCategoryRepository } from '../../out/persistence/InMemoryCategoryRepository.js';
+import { FakeCategoryRepository } from '../../../../../../test/fakes/FakeRepositories.js';
 
 describe('CategoryController (Inbound Web Adapter)', () => {
   let controller: CategoryController;
 
   beforeEach(() => {
-    const repo = new InMemoryCategoryRepository();
+    const repo = new FakeCategoryRepository();
     const service = new CategoryService(repo);
     controller = new CategoryController(service);
   });

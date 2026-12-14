@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { RecipeController } from './RecipeController.js';
 import { RecipeService } from '../../../application/RecipeService.js';
-import { InMemoryRecipeRepository } from '../../out/persistence/InMemoryRecipeRepository.js';
+import { FakeRecipeRepository } from '../../../../../../test/fakes/FakeRepositories.js';
 import { RecipeDifficulty } from '../../../domain/enums/recipe/RecipeDifficulty.js';
 import { RecipeStatus } from '../../../domain/enums/recipe/RecipeStatus.js';
 
@@ -28,7 +28,7 @@ describe('RecipeController (Inbound Web Adapter)', () => {
   };
 
   beforeEach(() => {
-    const repository = new InMemoryRecipeRepository();
+    const repository = new FakeRecipeRepository();
     const service = new RecipeService(repository);
     controller = new RecipeController(service);
   });

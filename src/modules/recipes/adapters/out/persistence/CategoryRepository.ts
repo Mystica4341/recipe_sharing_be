@@ -5,7 +5,7 @@ import { Category } from '../../../domain/entities/category/Category.js';
 import type { Category as PrismaCategory } from '../../../../../generated/prisma/client.js';
 
 @Injectable()
-export class PrismaCategoryRepository implements ICategoryRepository {
+export class CategoryRepository implements ICategoryRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   async save(category: Category): Promise<Category> {

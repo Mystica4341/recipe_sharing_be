@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { RecipeService } from './RecipeService.js';
-import { InMemoryRecipeRepository } from '../adapters/out/persistence/InMemoryRecipeRepository.js';
+import { FakeRecipeRepository } from '../../../../test/fakes/FakeRepositories.js';
 import { RecipeNotFoundException } from '../domain/exceptions/recipe/RecipeNotFoundException.js';
 import { RecipeSlugAlreadyExistsException } from '../domain/exceptions/recipe/RecipeSlugAlreadyExistsException.js';
 import { InvalidRecipeDataException } from '../domain/exceptions/recipe/InvalidRecipeDataException.js';
@@ -9,7 +9,7 @@ import { RecipeStatus } from '../domain/enums/recipe/RecipeStatus.js';
 
 describe('RecipeService (Application Layer & Use Cases)', () => {
   let service: RecipeService;
-  let repository: InMemoryRecipeRepository;
+  let repository: FakeRecipeRepository;
 
   const phoCommand = {
     title: 'Phở Bò Hà Nội',
@@ -49,7 +49,7 @@ describe('RecipeService (Application Layer & Use Cases)', () => {
   };
 
   beforeEach(() => {
-    repository = new InMemoryRecipeRepository();
+    repository = new FakeRecipeRepository();
     service = new RecipeService(repository);
   });
 

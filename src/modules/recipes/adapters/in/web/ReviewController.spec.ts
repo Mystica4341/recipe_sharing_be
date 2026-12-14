@@ -7,9 +7,9 @@ import {
 } from '@nestjs/common';
 import { ReviewController } from './ReviewController.js';
 import { ReviewService } from '../../../application/ReviewService.js';
-import { InMemoryReviewRepository } from '../../out/persistence/InMemoryReviewRepository.js';
-import { InMemoryUserRepository } from '../../out/persistence/InMemoryUserRepository.js';
-import { InMemoryRecipeRepository } from '../../out/persistence/InMemoryRecipeRepository.js';
+import { FakeReviewRepository } from '../../../../../../test/fakes/FakeRepositories.js';
+import { FakeUserRepository } from '../../../../../../test/fakes/FakeRepositories.js';
+import { FakeRecipeRepository } from '../../../../../../test/fakes/FakeRepositories.js';
 import { User } from '../../../domain/entities/user/User.js';
 import { Recipe } from '../../../domain/entities/recipe/Recipe.js';
 import { RecipeIngredient } from '../../../domain/entities/recipe/RecipeIngredient.js';
@@ -22,9 +22,9 @@ describe('ReviewController (Inbound Web Adapter)', () => {
   let recipe: Recipe;
 
   beforeEach(async () => {
-    const reviewRepo = new InMemoryReviewRepository();
-    const userRepo = new InMemoryUserRepository();
-    const recipeRepo = new InMemoryRecipeRepository();
+    const reviewRepo = new FakeReviewRepository();
+    const userRepo = new FakeUserRepository();
+    const recipeRepo = new FakeRecipeRepository();
     const service = new ReviewService(reviewRepo, userRepo, recipeRepo);
     controller = new ReviewController(service);
 

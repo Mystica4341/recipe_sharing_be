@@ -6,8 +6,8 @@ import {
 } from '@nestjs/common';
 import { NotificationController } from './NotificationController.js';
 import { NotificationService } from '../../../application/NotificationService.js';
-import { InMemoryNotificationRepository } from '../../out/persistence/InMemoryNotificationRepository.js';
-import { InMemoryUserRepository } from '../../out/persistence/InMemoryUserRepository.js';
+import { FakeNotificationRepository } from '../../../../../../test/fakes/FakeRepositories.js';
+import { FakeUserRepository } from '../../../../../../test/fakes/FakeRepositories.js';
 import { User } from '../../../domain/entities/user/User.js';
 import { NotificationType } from '../../../domain/enums/notification/NotificationType.js';
 
@@ -16,8 +16,8 @@ describe('NotificationController (Inbound Web Adapter)', () => {
   let user: User;
 
   beforeEach(async () => {
-    const notificationRepo = new InMemoryNotificationRepository();
-    const userRepo = new InMemoryUserRepository();
+    const notificationRepo = new FakeNotificationRepository();
+    const userRepo = new FakeUserRepository();
     const service = new NotificationService(notificationRepo, userRepo);
     controller = new NotificationController(service);
 
