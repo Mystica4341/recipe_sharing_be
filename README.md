@@ -51,7 +51,7 @@ npm run db:generate
 
 ### 4. Start the API server
 
-> **Current Storage Note:** The application currently binds **In-Memory repositories** in `RecipeModule.ts` so you can boot the API and test all Swagger endpoints immediately — even before starting Docker. Follow the [Docker & PostgreSQL Setup](#-docker--postgresql-prisma-7) section below to start PostgreSQL and apply migrations.
+> **Database Connection:** `RecipeModule.ts` is wired to **Prisma PostgreSQL repositories** (`Prisma*Repository`), so make sure Docker PostgreSQL is running (`npm run db:up`), migrated (`npm run db:migrate`), and seeded (`npm run db:seed`) before starting the API.
 
 ```bash
 # Development (watch mode)
@@ -190,6 +190,7 @@ Interactive documentation and live request testing are available at **`http://lo
 | Tag | Base Path | Key Endpoints |
 | :--- | :--- | :--- |
 | **recipes** | `/recipes` | `POST /`, `GET /`, `GET /search` (filters + pagination), `GET /top`, `GET /slug/:slug`, `GET /:id`, `PATCH /:id`, `PATCH /:id/publish\|hide\|draft\|restore`, `DELETE /:id` |
+| **categories** | `/categories` | `POST /`, `GET /`, `GET /slug/:slug`, `GET /:id`, `PATCH /:id`, `DELETE /:id` |
 | **users** | `/users` | `POST /`, `GET /`, `GET /:id`, `PATCH /:id/profile\|avatar\|role\|ban\|unban\|restore`, `DELETE /:id` |
 | **bookmarks** | `/bookmarks` | `POST /`, `GET /user/:userId`, `GET /recipe/:recipeId/count`, `GET /check`, `GET /:id`, `PATCH /:id/note`, `DELETE /:id`, `DELETE /` |
 | **reviews** | `/reviews` | `POST /`, `GET /recipe/:recipeId`, `GET /recipe/:recipeId/summary`, `GET /user/:userId`, `GET /:id`, `PATCH /:id`, `PATCH /:id/hide\|show\|restore`, `DELETE /:id` |
@@ -222,10 +223,9 @@ npm run format         # Format code with Prettier
 
 ## 🗺️ Current Status & Roadmap
 
-- [x] Core Domain Entities, Enums & Exceptions (`Recipe`, `User`, `Bookmark`, `Review`, `Notification`)
-- [x] Inbound/Outbound Ports, Application Services, In-Memory Adapters & Swagger REST Controllers
-- [x] Docker PostgreSQL 16 + Prisma 7 Schema, Config & `PrismaService`
-- [ ] Prisma Outbound Repositories (`Prisma*Repository`) & database seeder (`prisma/seed.ts`)
+- [x] Core Domain Entities, Enums & Exceptions (`Recipe`, `Category`, `User`, `Bookmark`, `Review`, `Notification`)
+- [x] Inbound/Outbound Ports, Application Services & Swagger REST Controllers
+- [x] Docker PostgreSQL 16 + Prisma 7 Schema, `PrismaService`, `Prisma*Repository` adapters & Seeder (`prisma/seed.ts`)
 - [ ] Authentication & RBAC (JWT, `bcrypt`, `@Roles()`, Google OAuth)
 - [ ] Cloudinary Media Upload Adapter (`IMediaStorage`)
 - [ ] Context-Aware AI Chef Assistant (`IAiChefService` + Gemini API + Token Logging)

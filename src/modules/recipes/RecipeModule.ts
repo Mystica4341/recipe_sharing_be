@@ -1,24 +1,29 @@
 import { Module } from '@nestjs/common';
+import { PrismaService } from '../../shared/prisma/PrismaService.js';
 import { RecipeController } from './adapters/in/web/RecipeController.js';
 import { UserController } from './adapters/in/web/UserController.js';
+import { CategoryController } from './adapters/in/web/CategoryController.js';
 import { BookmarkController } from './adapters/in/web/BookmarkController.js';
 import { ReviewController } from './adapters/in/web/ReviewController.js';
 import { NotificationController } from './adapters/in/web/NotificationController.js';
 import { RecipeService } from './application/RecipeService.js';
 import { UserService } from './application/UserService.js';
+import { CategoryService } from './application/CategoryService.js';
 import { BookmarkService } from './application/BookmarkService.js';
 import { ReviewService } from './application/ReviewService.js';
 import { NotificationService } from './application/NotificationService.js';
 import { RECIPE_REPOSITORY_PORT } from './ports/out/recipe/IRecipeRepository.js';
 import { USER_REPOSITORY_PORT } from './ports/out/user/IUserRepository.js';
+import { CATEGORY_REPOSITORY_PORT } from './ports/out/category/ICategoryRepository.js';
 import { BOOKMARK_REPOSITORY_PORT } from './ports/out/bookmark/IBookmarkRepository.js';
 import { REVIEW_REPOSITORY_PORT } from './ports/out/review/IReviewRepository.js';
 import { NOTIFICATION_REPOSITORY_PORT } from './ports/out/notification/INotificationRepository.js';
-import { InMemoryRecipeRepository } from './adapters/out/persistence/InMemoryRecipeRepository.js';
-import { InMemoryUserRepository } from './adapters/out/persistence/InMemoryUserRepository.js';
-import { InMemoryBookmarkRepository } from './adapters/out/persistence/InMemoryBookmarkRepository.js';
-import { InMemoryReviewRepository } from './adapters/out/persistence/InMemoryReviewRepository.js';
-import { InMemoryNotificationRepository } from './adapters/out/persistence/InMemoryNotificationRepository.js';
+import { PrismaRecipeRepository } from './adapters/out/persistence/PrismaRecipeRepository.js';
+import { PrismaUserRepository } from './adapters/out/persistence/PrismaUserRepository.js';
+import { PrismaCategoryRepository } from './adapters/out/persistence/PrismaCategoryRepository.js';
+import { PrismaBookmarkRepository } from './adapters/out/persistence/PrismaBookmarkRepository.js';
+import { PrismaReviewRepository } from './adapters/out/persistence/PrismaReviewRepository.js';
+import { PrismaNotificationRepository } from './adapters/out/persistence/PrismaNotificationRepository.js';
 import { RECIPE_SERVICE_PORT } from './ports/in/recipe/IRecipeService.js';
 import { CREATE_RECIPE_USE_CASE } from './ports/in/recipe/ICreateRecipeUseCase.js';
 import { UPDATE_RECIPE_USE_CASE } from './ports/in/recipe/IUpdateRecipeUseCase.js';
@@ -30,6 +35,11 @@ import { CREATE_USER_USE_CASE } from './ports/in/user/ICreateUserUseCase.js';
 import { GET_USER_USE_CASE } from './ports/in/user/IGetUserUseCase.js';
 import { UPDATE_USER_USE_CASE } from './ports/in/user/IUpdateUserUseCase.js';
 import { MANAGE_USER_STATUS_USE_CASE } from './ports/in/user/IManageUserStatusUseCase.js';
+import { CATEGORY_SERVICE_PORT } from './ports/in/category/ICategoryService.js';
+import { CREATE_CATEGORY_USE_CASE } from './ports/in/category/ICreateCategoryUseCase.js';
+import { GET_CATEGORY_USE_CASE } from './ports/in/category/IGetCategoryUseCase.js';
+import { UPDATE_CATEGORY_USE_CASE } from './ports/in/category/IUpdateCategoryUseCase.js';
+import { DELETE_CATEGORY_USE_CASE } from './ports/in/category/IDeleteCategoryUseCase.js';
 import { BOOKMARK_SERVICE_PORT } from './ports/in/bookmark/IBookmarkService.js';
 import { CREATE_BOOKMARK_USE_CASE } from './ports/in/bookmark/ICreateBookmarkUseCase.js';
 import { GET_BOOKMARK_USE_CASE } from './ports/in/bookmark/IGetBookmarkUseCase.js';
@@ -49,11 +59,13 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
   controllers: [
     RecipeController,
     UserController,
+    CategoryController,
     BookmarkController,
     ReviewController,
     NotificationController,
   ],
   providers: [
+    PrismaService,
     RecipeService,
     { provide: RECIPE_SERVICE_PORT, useExisting: RecipeService },
     { provide: CREATE_RECIPE_USE_CASE, useExisting: RecipeService },
@@ -63,7 +75,7 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     { provide: GET_RECIPE_USE_CASE, useExisting: RecipeService },
     {
       provide: RECIPE_REPOSITORY_PORT,
-      useClass: InMemoryRecipeRepository,
+      useClass: PrismaRecipeRepository,
     },
     UserService,
     { provide: USER_SERVICE_PORT, useExisting: UserService },
@@ -73,7 +85,17 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     { provide: MANAGE_USER_STATUS_USE_CASE, useExisting: UserService },
     {
       provide: USER_REPOSITORY_PORT,
-      useClass: InMemoryUserRepository,
+      useClass: PrismaUserRepository,
+    },
+    CategoryService,
+    { provide: CATEGORY_SERVICE_PORT, useExisting: CategoryService },
+    { provide: CREATE_CATEGORY_USE_CASE, useExisting: CategoryService },
+    { provide: GET_CATEGORY_USE_CASE, useExisting: CategoryService },
+    { provide: UPDATE_CATEGORY_USE_CASE, useExisting: CategoryService },
+    { provide: DELETE_CATEGORY_USE_CASE, useExisting: CategoryService },
+    {
+      provide: CATEGORY_REPOSITORY_PORT,
+      useClass: PrismaCategoryRepository,
     },
     BookmarkService,
     { provide: BOOKMARK_SERVICE_PORT, useExisting: BookmarkService },
@@ -83,7 +105,7 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     { provide: DELETE_BOOKMARK_USE_CASE, useExisting: BookmarkService },
     {
       provide: BOOKMARK_REPOSITORY_PORT,
-      useClass: InMemoryBookmarkRepository,
+      useClass: PrismaBookmarkRepository,
     },
     ReviewService,
     { provide: REVIEW_SERVICE_PORT, useExisting: ReviewService },
@@ -93,7 +115,7 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     { provide: MODERATE_REVIEW_USE_CASE, useExisting: ReviewService },
     {
       provide: REVIEW_REPOSITORY_PORT,
-      useClass: InMemoryReviewRepository,
+      useClass: PrismaReviewRepository,
     },
     NotificationService,
     { provide: NOTIFICATION_SERVICE_PORT, useExisting: NotificationService },
@@ -102,10 +124,11 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     { provide: MANAGE_NOTIFICATION_USE_CASE, useExisting: NotificationService },
     {
       provide: NOTIFICATION_REPOSITORY_PORT,
-      useClass: InMemoryNotificationRepository,
+      useClass: PrismaNotificationRepository,
     },
   ],
   exports: [
+    PrismaService,
     RecipeService,
     RECIPE_SERVICE_PORT,
     CREATE_RECIPE_USE_CASE,
@@ -119,6 +142,12 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     GET_USER_USE_CASE,
     UPDATE_USER_USE_CASE,
     MANAGE_USER_STATUS_USE_CASE,
+    CategoryService,
+    CATEGORY_SERVICE_PORT,
+    CREATE_CATEGORY_USE_CASE,
+    GET_CATEGORY_USE_CASE,
+    UPDATE_CATEGORY_USE_CASE,
+    DELETE_CATEGORY_USE_CASE,
     BookmarkService,
     BOOKMARK_SERVICE_PORT,
     CREATE_BOOKMARK_USE_CASE,
