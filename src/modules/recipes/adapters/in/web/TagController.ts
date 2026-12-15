@@ -12,8 +12,13 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { UserRole } from '../../../domain/enums/user/UserRole.js';
+import { JwtAuthGuard } from '../../../../../shared/auth/JwtAuthGuard.js';
+import { RolesGuard } from '../../../../../shared/auth/RolesGuard.js';
+import { Roles } from '../../../../../shared/auth/RolesDecorator.js';
 import {
   TAG_SERVICE_PORT,
   type ITagService,
@@ -34,6 +39,9 @@ export class TagController {
   ) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth('access-token')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo thẻ (tag) mới (Admin)' })
   @ApiResponse({ status: HttpStatus.CREATED, type: TagResponseDto })
@@ -85,6 +93,9 @@ export class TagController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Cập nhật tag (Admin)' })
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({ status: HttpStatus.OK, type: TagResponseDto })
@@ -101,6 +112,9 @@ export class TagController {
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth('access-token')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Xóa tag (Admin)' })
   @ApiParam({ name: 'id', type: String })

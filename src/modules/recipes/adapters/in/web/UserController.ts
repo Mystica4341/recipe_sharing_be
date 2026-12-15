@@ -4,6 +4,7 @@ import {
   ConflictException,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   HttpStatus,
@@ -13,15 +14,29 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import {
   USER_SERVICE_PORT,
   type IUserService,
 } from '../../../ports/in/user/IUserService.js';
+import { UserRole } from '../../../domain/enums/user/UserRole.js';
 import { UserNotFoundException } from '../../../domain/exceptions/user/UserNotFoundException.js';
 import { UserAlreadyExistsException } from '../../../domain/exceptions/user/UserAlreadyExistsException.js';
 import { InvalidUserDataException } from '../../../domain/exceptions/user/InvalidUserDataException.js';
+import { JwtAuthGuard } from '../../../../../shared/auth/JwtAuthGuard.js';
+import { RolesGuard } from '../../../../../shared/auth/RolesGuard.js';
+import { Roles } from '../../../../../shared/auth/RolesDecorator.js';
+import { CurrentUser } from '../../../../../shared/auth/CurrentUserDecorator.js';
+import { type AuthenticatedUser } from '../../../../../shared/auth/AuthenticatedUser.js';
 import { CreateUserDto } from './dto/user/CreateUserDto.js';
 import { UpdateUserProfileDto } from './dto/user/UpdateUserProfileDto.js';
 import { UpdateUserAvatarDto } from './dto/user/UpdateUserAvatarDto.js';
@@ -29,6 +44,7 @@ import { ChangeUserRoleDto } from './dto/user/ChangeUserRoleDto.js';
 import { UserResponseDto } from './dto/user/UserResponseDto.js';
 
 @ApiTags('users')
+@ApiBearerAuth('access-token')
 @Controller('users')
 export class UserController {
   constructor(
@@ -37,8 +53,10 @@ export class UserController {
   ) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Tạo tài khoản người dùng mới' })
+  @ApiOperation({ summary: 'Tạo tài khoản người dùng mới (Admin)' })
   @ApiResponse({
     status: HttpStatus.CREATED,
     description: 'Người dùng đã được tạo thành công.',
@@ -56,7 +74,9 @@ export class UserController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Lấy danh sách người dùng' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Lấy danh sách người dùng (Admin)' })
   @ApiQuery({
     name: 'includeDeleted',
     required: false,
@@ -74,13 +94,14 @@ export class UserController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Lấy thông tin chi tiết một người dùng theo ID' })
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Lấy thông tin chi tiết một người dùng (chính chủ hoặc Admin)' })
   @ApiParam({ name: 'id', description: 'Mã ID của người dùng', type: String })
   @ApiQuery({
     name: 'includeDeleted',
     required: false,
     type: Boolean,
-    description: 'Cho phép xem cả tài khoản đã xóa mềm',
+    description: 'Cho phép xem cả tài khoản đã xóa mềm (chỉ Admin)',
   })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -90,10 +111,13 @@ export class UserController {
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Không tìm thấy người dùng.' })
   async findOne(
     @Param('id') id: string,
+    @CurrentUser() currentUser: AuthenticatedUser,
     @Query('includeDeleted') includeDeleted?: string,
   ): Promise<UserResponseDto> {
+    this.assertSelfOrAdmin(id, currentUser);
     try {
-      const user = await this.userService.getById(id, includeDeleted === 'true');
+      const allowDeleted = currentUser.role === UserRole.ADMIN && includeDeleted === 'true';
+      const user = await this.userService.getById(id, allowDeleted);
       return UserResponseDto.fromDomain(user);
     } catch (error) {
       this.handleDomainError(error);
@@ -101,7 +125,8 @@ export class UserController {
   }
 
   @Patch(':id/profile')
-  @ApiOperation({ summary: 'Cập nhật hồ sơ cá nhân của người dùng' })
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Cập nhật hồ sơ cá nhân của người dùng (chính chủ hoặc Admin)' })
   @ApiParam({ name: 'id', description: 'Mã ID của người dùng', type: String })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -113,7 +138,9 @@ export class UserController {
   async updateProfile(
     @Param('id') id: string,
     @Body() dto: UpdateUserProfileDto,
+    @CurrentUser() currentUser: AuthenticatedUser,
   ): Promise<UserResponseDto> {
+    this.assertSelfOrAdmin(id, currentUser);
     try {
       const updated = await this.userService.updateProfile(id, dto);
       return UserResponseDto.fromDomain(updated);
@@ -123,7 +150,8 @@ export class UserController {
   }
 
   @Patch(':id/avatar')
-  @ApiOperation({ summary: 'Cập nhật hoặc gỡ ảnh đại diện của người dùng' })
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: 'Cập nhật hoặc gỡ ảnh đại diện của người dùng (chính chủ hoặc Admin)' })
   @ApiParam({ name: 'id', description: 'Mã ID của người dùng', type: String })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -134,7 +162,9 @@ export class UserController {
   async updateAvatar(
     @Param('id') id: string,
     @Body() dto: UpdateUserAvatarDto,
+    @CurrentUser() currentUser: AuthenticatedUser,
   ): Promise<UserResponseDto> {
+    this.assertSelfOrAdmin(id, currentUser);
     try {
       const updated = await this.userService.updateAvatar(id, dto.avatarUrl);
       return UserResponseDto.fromDomain(updated);
@@ -144,6 +174,8 @@ export class UserController {
   }
 
   @Patch(':id/role')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Thay đổi vai trò phân quyền của người dùng (Admin)' })
   @ApiParam({ name: 'id', description: 'Mã ID của người dùng', type: String })
   @ApiResponse({
@@ -166,6 +198,8 @@ export class UserController {
   }
 
   @Patch(':id/ban')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Khóa tài khoản người dùng vi phạm (Admin)' })
   @ApiParam({ name: 'id', description: 'Mã ID của người dùng', type: String })
   @ApiResponse({
@@ -184,6 +218,8 @@ export class UserController {
   }
 
   @Patch(':id/unban')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Mở khóa tài khoản người dùng (Admin)' })
   @ApiParam({ name: 'id', description: 'Mã ID của người dùng', type: String })
   @ApiResponse({
@@ -202,7 +238,9 @@ export class UserController {
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Xóa mềm tài khoản người dùng' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Xóa mềm tài khoản người dùng (Admin)' })
   @ApiParam({ name: 'id', description: 'Mã ID của người dùng', type: String })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -220,7 +258,9 @@ export class UserController {
   }
 
   @Patch(':id/restore')
-  @ApiOperation({ summary: 'Khôi phục tài khoản người dùng đã xóa mềm' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Khôi phục tài khoản người dùng đã xóa mềm (Admin)' })
   @ApiParam({ name: 'id', description: 'Mã ID của người dùng', type: String })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -234,6 +274,12 @@ export class UserController {
       return UserResponseDto.fromDomain(restored);
     } catch (error) {
       this.handleDomainError(error);
+    }
+  }
+
+  private assertSelfOrAdmin(targetUserId: string, currentUser: AuthenticatedUser): void {
+    if (currentUser.role !== UserRole.ADMIN && currentUser.id !== targetUserId) {
+      throw new ForbiddenException('You can only access or modify your own user account');
     }
   }
 

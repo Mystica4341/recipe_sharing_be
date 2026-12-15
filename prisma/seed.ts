@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import bcrypt from 'bcryptjs';
 import { PrismaPg } from '@prisma/adapter-pg';
 import {
   NotificationType,
@@ -18,18 +19,21 @@ if (!connectionString) {
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
+const SEED_DEFAULT_PASSWORD = process.env.SEED_DEFAULT_PASSWORD ?? 'Pa$$w0rd';
+
 async function main(): Promise<void> {
   console.log('🌱 Starting database seed...');
 
-  // 1. Seed Users (Admin, Chef, Regular User)
+  const defaultPasswordHash = await bcrypt.hash(SEED_DEFAULT_PASSWORD, 10);
+
+  // 1. Seed Users (Admin, Chef, Regular User — default password: Pa$$w0rd)
   const admin = await prisma.user.upsert({
     where: { email: 'admin@recipesharing.dev' },
-    update: {},
+    update: { passwordHash: defaultPasswordHash },
     create: {
       email: 'admin@recipesharing.dev',
       username: 'admin',
-      // Placeholder hash for MVP seed — replace with bcrypt hash when Auth module is added
-      passwordHash: '$2b$10$seedPlaceholderAdminPasswordHashOnlyForDev',
+      passwordHash: defaultPasswordHash,
       displayName: 'Admin Chef',
       avatarUrl: 'https://res.cloudinary.com/demo/image/upload/v1/avatars/admin.jpg',
       bio: 'System Administrator & Chief Recipe Curator',
@@ -40,11 +44,11 @@ async function main(): Promise<void> {
 
   const chef = await prisma.user.upsert({
     where: { email: 'chef.lan@recipesharing.dev' },
-    update: {},
+    update: { passwordHash: defaultPasswordHash },
     create: {
       email: 'chef.lan@recipesharing.dev',
       username: 'cheflan',
-      passwordHash: '$2b$10$seedPlaceholderChefPasswordHashOnlyForDev',
+      passwordHash: defaultPasswordHash,
       displayName: 'Bếp Trưởng Lan',
       avatarUrl: 'https://res.cloudinary.com/demo/image/upload/v1/avatars/chef-lan.jpg',
       bio: 'Chuyên ẩm thực Việt Nam truyền thống 3 miền',
@@ -55,11 +59,11 @@ async function main(): Promise<void> {
 
   const foodie = await prisma.user.upsert({
     where: { email: 'foodie.minh@recipesharing.dev' },
-    update: {},
+    update: { passwordHash: defaultPasswordHash },
     create: {
       email: 'foodie.minh@recipesharing.dev',
       username: 'foodieminh',
-      passwordHash: '$2b$10$seedPlaceholderUserPasswordHashOnlyForDev',
+      passwordHash: defaultPasswordHash,
       displayName: 'Minh Foodie',
       avatarUrl: 'https://res.cloudinary.com/demo/image/upload/v1/avatars/minh.jpg',
       bio: 'Yêu nấu ăn tại nhà vào cuối tuần',

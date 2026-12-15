@@ -9,6 +9,7 @@ import { TagController } from './adapters/in/web/TagController.js';
 import { BookmarkController } from './adapters/in/web/BookmarkController.js';
 import { ReviewController } from './adapters/in/web/ReviewController.js';
 import { NotificationController } from './adapters/in/web/NotificationController.js';
+import { AuthController } from './adapters/in/web/AuthController.js';
 import { RecipeService } from './application/RecipeService.js';
 import { RecipeIngredientService } from './application/RecipeIngredientService.js';
 import { RecipeStepService } from './application/RecipeStepService.js';
@@ -18,6 +19,15 @@ import { TagService } from './application/TagService.js';
 import { BookmarkService } from './application/BookmarkService.js';
 import { ReviewService } from './application/ReviewService.js';
 import { NotificationService } from './application/NotificationService.js';
+import { AuthService } from './application/AuthService.js';
+import { PASSWORD_HASHER_PORT } from './ports/out/auth/IPasswordHasher.js';
+import { TOKEN_PROVIDER_PORT } from './ports/out/auth/ITokenProvider.js';
+import { AUTH_SERVICE_PORT } from './ports/in/auth/IAuthService.js';
+import { BcryptPasswordHasher } from './adapters/out/security/BcryptPasswordHasher.js';
+import { JwtTokenProvider } from './adapters/out/security/JwtTokenProvider.js';
+import { JwtAuthGuard } from '../../shared/auth/JwtAuthGuard.js';
+import { OptionalJwtAuthGuard } from '../../shared/auth/OptionalJwtAuthGuard.js';
+import { RolesGuard } from '../../shared/auth/RolesGuard.js';
 import { RECIPE_REPOSITORY_PORT } from './ports/out/recipe/IRecipeRepository.js';
 import { RECIPE_INGREDIENT_REPOSITORY_PORT } from './ports/out/recipe/IRecipeIngredientRepository.js';
 import { RECIPE_STEP_REPOSITORY_PORT } from './ports/out/recipe/IRecipeStepRepository.js';
@@ -81,6 +91,7 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     BookmarkController,
     ReviewController,
     NotificationController,
+    AuthController,
   ],
   providers: [
     PrismaService,
@@ -162,6 +173,13 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
       provide: NOTIFICATION_REPOSITORY_PORT,
       useClass: NotificationRepository,
     },
+    AuthService,
+    { provide: AUTH_SERVICE_PORT, useExisting: AuthService },
+    { provide: PASSWORD_HASHER_PORT, useClass: BcryptPasswordHasher },
+    { provide: TOKEN_PROVIDER_PORT, useClass: JwtTokenProvider },
+    JwtAuthGuard,
+    OptionalJwtAuthGuard,
+    RolesGuard,
   ],
   exports: [
     PrismaService,
@@ -207,6 +225,13 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     SEND_NOTIFICATION_USE_CASE,
     GET_NOTIFICATION_USE_CASE,
     MANAGE_NOTIFICATION_USE_CASE,
+    AuthService,
+    AUTH_SERVICE_PORT,
+    PASSWORD_HASHER_PORT,
+    TOKEN_PROVIDER_PORT,
+    JwtAuthGuard,
+    OptionalJwtAuthGuard,
+    RolesGuard,
   ],
 })
 export class RecipeModule {}

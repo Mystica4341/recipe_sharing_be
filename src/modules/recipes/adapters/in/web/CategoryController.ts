@@ -12,8 +12,13 @@ import {
   Param,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { UserRole } from '../../../domain/enums/user/UserRole.js';
+import { JwtAuthGuard } from '../../../../../shared/auth/JwtAuthGuard.js';
+import { RolesGuard } from '../../../../../shared/auth/RolesGuard.js';
+import { Roles } from '../../../../../shared/auth/RolesDecorator.js';
 import {
   CATEGORY_SERVICE_PORT,
   type ICategoryService,
@@ -34,6 +39,9 @@ export class CategoryController {
   ) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth('access-token')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Tạo danh mục món ăn mới (Admin)' })
   @ApiResponse({ status: HttpStatus.CREATED, type: CategoryResponseDto })
@@ -85,6 +93,9 @@ export class CategoryController {
   }
 
   @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth('access-token')
   @ApiOperation({ summary: 'Cập nhật danh mục món ăn (Admin)' })
   @ApiParam({ name: 'id', type: String })
   @ApiResponse({ status: HttpStatus.OK, type: CategoryResponseDto })
@@ -104,6 +115,9 @@ export class CategoryController {
   }
 
   @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth('access-token')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Xóa danh mục món ăn (Admin)' })
   @ApiParam({ name: 'id', type: String })

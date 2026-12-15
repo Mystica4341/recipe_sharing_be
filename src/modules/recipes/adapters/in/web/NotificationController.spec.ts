@@ -6,14 +6,21 @@ import {
 } from '@nestjs/common';
 import { NotificationController } from './NotificationController.js';
 import { NotificationService } from '../../../application/NotificationService.js';
-import { FakeNotificationRepository } from '../../../../../../test/fakes/FakeRepositories.js';
-import { FakeUserRepository } from '../../../../../../test/fakes/FakeRepositories.js';
+import {
+  FakeNotificationRepository,
+  FakeUserRepository,
+} from '../../../../../../test/fakes/FakeRepositories.js';
 import { User } from '../../../domain/entities/user/User.js';
 import { NotificationType } from '../../../domain/enums/notification/NotificationType.js';
+import { UserRole } from '../../../domain/enums/user/UserRole.js';
+import { UserStatus } from '../../../domain/enums/user/UserStatus.js';
+import { AuthenticatedUser } from '../../../../../shared/auth/AuthenticatedUser.js';
 
 describe('NotificationController (Inbound Web Adapter)', () => {
   let controller: NotificationController;
   let user: User;
+  let authUser: AuthenticatedUser;
+  let otherAuthUser: AuthenticatedUser;
 
   beforeEach(async () => {
     const notificationRepo = new FakeNotificationRepository();
@@ -28,6 +35,24 @@ describe('NotificationController (Inbound Web Adapter)', () => {
       displayName: 'Notify User',
     });
     await userRepo.save(user);
+
+    authUser = {
+      id: user.id,
+      email: user.email,
+      username: user.username,
+      displayName: user.displayName,
+      role: UserRole.USER,
+      status: UserStatus.ACTIVE,
+    };
+
+    otherAuthUser = {
+      id: 'other-user',
+      email: 'other@example.com',
+      username: 'other',
+      displayName: 'Other User',
+      role: UserRole.USER,
+      status: UserStatus.ACTIVE,
+    };
   });
 
   it('should send, broadcast, list, count unread, toggle read status, and delete', async () => {
@@ -47,18 +72,18 @@ describe('NotificationController (Inbound Web Adapter)', () => {
     });
     expect(broadcasted).toHaveLength(1);
 
-    expect((await controller.countUnread(user.id)).unreadCount).toBe(2);
-    expect(await controller.findByUser(user.id, 'true')).toHaveLength(2);
+    expect((await controller.countUnread(user.id, authUser)).unreadCount).toBe(2);
+    expect(await controller.findByUser(user.id, authUser, 'true')).toHaveLength(2);
 
-    const read = await controller.markAsRead(sent.id, user.id);
+    const read = await controller.markAsRead(sent.id, authUser);
     expect(read.isRead).toBe(true);
 
-    const markAll = await controller.markAllAsRead(user.id);
+    const markAll = await controller.markAllAsRead(user.id, authUser);
     expect(markAll.markedCount).toBe(1);
-    expect((await controller.countUnread(user.id)).unreadCount).toBe(0);
+    expect((await controller.countUnread(user.id, authUser)).unreadCount).toBe(0);
 
-    await controller.delete(sent.id, user.id);
-    expect(await controller.findByUser(user.id)).toHaveLength(1);
+    await controller.delete(sent.id, authUser);
+    expect(await controller.findByUser(user.id, authUser)).toHaveLength(1);
   });
 
   it('should map domain exceptions to HTTP 400, 403, 404', async () => {
@@ -87,6 +112,8 @@ describe('NotificationController (Inbound Web Adapter)', () => {
       message: 'Hello',
     });
 
-    await expect(controller.markAsRead(sent.id, 'other-user')).rejects.toThrow(ForbiddenException);
+    await expect(controller.markAsRead(sent.id, otherAuthUser)).rejects.toThrow(
+      ForbiddenException,
+    );
   });
 });

@@ -9,9 +9,19 @@ import { UserService } from '../../../application/UserService.js';
 import { FakeUserRepository } from '../../../../../../test/fakes/FakeRepositories.js';
 import { UserRole } from '../../../domain/enums/user/UserRole.js';
 import { UserStatus } from '../../../domain/enums/user/UserStatus.js';
+import { AuthenticatedUser } from '../../../../../shared/auth/AuthenticatedUser.js';
 
 describe('UserController (Inbound Web Adapter)', () => {
   let controller: UserController;
+
+  const adminUser: AuthenticatedUser = {
+    id: 'admin-1',
+    email: 'admin@example.com',
+    username: 'admin',
+    displayName: 'Admin',
+    role: UserRole.ADMIN,
+    status: UserStatus.ACTIVE,
+  };
 
   const validDto = {
     email: 'chef.viet@example.com',
@@ -47,16 +57,22 @@ describe('UserController (Inbound Web Adapter)', () => {
     await controller.create(validDto);
     await expect(controller.create(validDto)).rejects.toThrow(ConflictException);
 
-    await expect(controller.findOne('non-existent-id')).rejects.toThrow(NotFoundException);
+    await expect(controller.findOne('non-existent-id', adminUser)).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('should support profile update, role change, ban/unban, and soft delete/restore', async () => {
     const created = await controller.create(validDto);
 
-    const updated = await controller.updateProfile(created.id, {
-      displayName: 'Master Chef',
-      bio: 'Bếp trưởng',
-    });
+    const updated = await controller.updateProfile(
+      created.id,
+      {
+        displayName: 'Master Chef',
+        bio: 'Bếp trưởng',
+      },
+      adminUser,
+    );
     expect(updated.displayName).toBe('Master Chef');
 
     const promoted = await controller.changeRole(created.id, { role: UserRole.ADMIN });

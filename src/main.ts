@@ -1,14 +1,29 @@
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  app.enableCors({
+    origin: true,
+    credentials: true,
+  });
 
   const config = new DocumentBuilder()
     .setTitle('Recipe Sharing API')
     .setDescription('API documentation for Recipe Sharing Platform')
     .setVersion('1.0')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: 'Paste JWT Access Token from POST /auth/login or /auth/register',
+      },
+      'access-token',
+    )
+    .addTag('auth', 'Authentication & session endpoints')
     .addTag('recipes', 'Recipe management endpoints')
     .addTag('recipe-ingredients', 'Recipe ingredient management endpoints')
     .addTag('recipe-steps', 'Recipe step-by-step & reorder endpoints')

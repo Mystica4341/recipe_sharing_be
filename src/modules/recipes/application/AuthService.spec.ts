@@ -1,0 +1,129 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { AuthService } from './AuthService.js';
+import { IPasswordHasher } from '../ports/out/auth/IPasswordHasher.js';
+import { ITokenProvider, JwtPayload } from '../ports/out/auth/ITokenProvider.js';
+import { FakeUserRepository } from '../../../../test/fakes/FakeRepositories.js';
+import { UserRole } from '../domain/enums/user/UserRole.js';
+import { UserStatus } from '../domain/enums/user/UserStatus.js';
+import { InvalidUserDataException } from '../domain/exceptions/user/InvalidUserDataException.js';
+import { UserAlreadyExistsException } from '../domain/exceptions/user/UserAlreadyExistsException.js';
+import { InvalidCredentialsException } from '../domain/exceptions/auth/InvalidCredentialsException.js';
+import { AccountDisabledException } from '../domain/exceptions/auth/AccountDisabledException.js';
+
+class FakePasswordHasher implements IPasswordHasher {
+  async hash(plainText: string): Promise<string> {
+    return await Promise.resolve(`hashed:${plainText}`);
+  }
+
+  async compare(plainText: string, hash: string): Promise<boolean> {
+    return await Promise.resolve(hash === `hashed:${plainText}`);
+  }
+}
+
+class FakeTokenProvider implements ITokenProvider {
+  sign(payload: JwtPayload): string {
+    return `token:${payload.sub}:${payload.role}`;
+  }
+
+  verify(token: string): JwtPayload {
+    const [, sub, role] = token.split(':');
+    return { sub, email: '', username: '', role: role as UserRole };
+  }
+}
+
+describe('AuthService', () => {
+  let userRepo: FakeUserRepository;
+  let authService: AuthService;
+
+  beforeEach(() => {
+    userRepo = new FakeUserRepository();
+    authService = new AuthService(userRepo, new FakePasswordHasher(), new FakeTokenProvider());
+  });
+
+  it('registers a new USER, hashes password, and returns a JWT token', async () => {
+    const result = await authService.register({
+      email: 'newbie@example.com',
+      username: 'newbie',
+      displayName: 'Newbie Cook',
+      password: 'Pa$$w0rd',
+    });
+
+    expect(result.user.role).toBe(UserRole.USER);
+    expect(result.user.status).toBe(UserStatus.ACTIVE);
+    expect(result.user.passwordHash).toBe('hashed:Pa$$w0rd');
+    expect(result.accessToken).toBe(`token:${result.user.id}:USER`);
+  });
+
+  it('rejects weak passwords (< 6 chars) and duplicate emails/usernames', async () => {
+    await expect(
+      authService.register({
+        email: 'short@example.com',
+        username: 'shortpwd',
+        displayName: 'Short',
+        password: '123',
+      }),
+    ).rejects.toThrow(InvalidUserDataException);
+
+    await authService.register({
+      email: 'dup@example.com',
+      username: 'dupuser',
+      displayName: 'Dup User',
+      password: 'Pa$$w0rd',
+    });
+
+    await expect(
+      authService.register({
+        email: 'dup@example.com',
+        username: 'otheruser',
+        displayName: 'Other',
+        password: 'Pa$$w0rd',
+      }),
+    ).rejects.toThrow(UserAlreadyExistsException);
+  });
+
+  it('logs in by email or username and rejects wrong passwords', async () => {
+    const reg = await authService.register({
+      email: 'chef@example.com',
+      username: 'cheflogin',
+      displayName: 'Chef Login',
+      password: 'Pa$$w0rd',
+    });
+
+    const byEmail = await authService.login({
+      identifier: 'CHEF@EXAMPLE.COM',
+      password: 'Pa$$w0rd',
+    });
+    expect(byEmail.user.id).toBe(reg.user.id);
+
+    const byUsername = await authService.login({
+      identifier: 'cheflogin',
+      password: 'Pa$$w0rd',
+    });
+    expect(byUsername.user.id).toBe(reg.user.id);
+
+    await expect(
+      authService.login({
+        identifier: 'cheflogin',
+        password: 'WrongPassword',
+      }),
+    ).rejects.toThrow(InvalidCredentialsException);
+  });
+
+  it('rejects login and getCurrentUser for banned accounts', async () => {
+    const { user } = await authService.register({
+      email: 'spam@example.com',
+      username: 'spammer',
+      displayName: 'Spammer',
+      password: 'Pa$$w0rd',
+    });
+
+    user.ban();
+    await userRepo.save(user);
+
+    await expect(
+      authService.login({ identifier: 'spammer', password: 'Pa$$w0rd' }),
+    ).rejects.toThrow(AccountDisabledException);
+
+    await expect(authService.getCurrentUser(user.id)).rejects.toThrow(AccountDisabledException);
+  });
+});
