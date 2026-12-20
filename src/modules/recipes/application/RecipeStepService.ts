@@ -49,6 +49,7 @@ export class RecipeStepService implements IRecipeStepService {
     const step = new RecipeStep({
       recipeId,
       stepNumber,
+      stepLabel: command.stepLabel,
       instruction: command.instruction,
       imageUrl: command.imageUrl,
     });

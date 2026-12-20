@@ -7,6 +7,13 @@ export class AddRecipeStepDto {
   })
   stepNumber?: number;
 
+  @ApiPropertyOptional({
+    example: '3.1',
+    description: 'Nhãn hiển thị tùy chọn cho bước nhỏ (VD: 3.1, 3.2, 3.a, 3.b)',
+    nullable: true,
+  })
+  stepLabel?: string | null;
+
   @ApiProperty({
     example: 'Nêm nếm lại nước dùng và rắc thêm hành ngò trước khi tắt bếp',
     description: 'Nội dung hướng dẫn của bước nấu',

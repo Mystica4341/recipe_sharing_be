@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   AuthResult,
+  ChangePasswordCommand,
   IAuthService,
   LoginCommand,
   RegisterCommand,
@@ -144,6 +145,32 @@ export class AuthService implements IAuthService {
 
     const saved = await this.userRepository.save(created);
     return { accessToken: this.issueToken(saved), user: saved };
+  }
+
+  async changePassword(userId: string, command: ChangePasswordCommand): Promise<void> {
+    if (!command.currentPassword || !command.newPassword) {
+      throw new InvalidUserDataException('Current password and new password are required');
+    }
+    if (command.newPassword.length < 6) {
+      throw new InvalidUserDataException('New password must be at least 6 characters long');
+    }
+
+    const user = await this.userRepository.findById(userId, false);
+    if (!user) {
+      throw new UserNotFoundException(userId);
+    }
+    if (user.status !== UserStatus.ACTIVE) {
+      throw new AccountDisabledException();
+    }
+
+    const matches = await this.passwordHasher.compare(command.currentPassword, user.passwordHash);
+    if (!matches) {
+      throw new InvalidCredentialsException('Current password is incorrect');
+    }
+
+    const newHash = await this.passwordHasher.hash(command.newPassword);
+    user.updatePassword(newHash);
+    await this.userRepository.save(user);
   }
 
   async getCurrentUser(userId: string): Promise<User> {

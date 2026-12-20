@@ -24,6 +24,13 @@ export class RecipeStepResponseDto {
   @ApiProperty({ example: 1 })
   stepNumber: number;
 
+  @ApiPropertyOptional({
+    example: '3.1',
+    description: 'Nhãn tùy chọn cho bước nhỏ (VD: 3.1, 3.a)',
+    nullable: true,
+  })
+  stepLabel: string | null;
+
   @ApiProperty({ example: 'Nấu nước dùng từ xương ống trong 4-6 tiếng' })
   instruction: string;
 
@@ -153,6 +160,7 @@ export class RecipeResponseDto {
     this.steps = recipe.steps.map((step) => ({
       id: step.id,
       stepNumber: step.stepNumber,
+      stepLabel: step.stepLabel,
       instruction: step.instruction,
       imageUrl: step.imageUrl,
     }));

@@ -132,6 +132,7 @@ model RecipeStep {
   id          String  @id @default(uuid())
   recipeId    String  @map("recipe_id")
   stepNumber  Int     @map("step_number")
+  stepLabel   String? @map("step_label")
   instruction String  @db.Text
   imageUrl    String? @map("image_url")
 

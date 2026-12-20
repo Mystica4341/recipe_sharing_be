@@ -11,7 +11,7 @@ import { RecipeStep } from '../../../domain/entities/recipe/RecipeStep.js';
 import { RecipeDifficulty } from '../../../domain/enums/recipe/RecipeDifficulty.js';
 import { RecipeStatus } from '../../../domain/enums/recipe/RecipeStatus.js';
 import { Category } from '../../../domain/entities/category/Category.js';
-import type { Prisma } from '../../../../../generated/prisma/client.js';
+import { Prisma } from '../../../../../generated/prisma/client.js';
 
 const RECIPE_INCLUDE = {
   ingredients: true,
@@ -71,6 +71,7 @@ export class RecipeRepository implements IRecipeRepository {
           create: recipe.steps.map((step) => ({
             id: step.id,
             stepNumber: step.stepNumber,
+            stepLabel: step.stepLabel,
             instruction: step.instruction,
             imageUrl: step.imageUrl,
           })),
@@ -199,14 +200,22 @@ export class RecipeRepository implements IRecipeRepository {
 
     if (filter.keyword && filter.keyword.trim().length > 0) {
       const kw = filter.keyword.trim();
-      andConditions.push({
-        OR: [
-          { title: { contains: kw, mode: 'insensitive' } },
-          { description: { contains: kw, mode: 'insensitive' } },
-          { ingredients: { some: { name: { contains: kw, mode: 'insensitive' } } } },
-          { tags: { some: { name: { contains: kw, mode: 'insensitive' } } } },
-        ],
-      });
+      const matchingIds = await this.findAccentInsensitiveIdsByKeyword(kw);
+      if (matchingIds !== null) {
+        if (matchingIds.length === 0) {
+          return { items: [], total: 0 };
+        }
+        andConditions.push({ id: { in: matchingIds } });
+      } else {
+        andConditions.push({
+          OR: [
+            { title: { contains: kw, mode: 'insensitive' } },
+            { description: { contains: kw, mode: 'insensitive' } },
+            { ingredients: { some: { name: { contains: kw, mode: 'insensitive' } } } },
+            { tags: { some: { name: { contains: kw, mode: 'insensitive' } } } },
+          ],
+        });
+      }
     }
 
     const where: Prisma.RecipeWhereInput =
@@ -249,6 +258,45 @@ export class RecipeRepository implements IRecipeRepository {
     return result.count > 0;
   }
 
+  /**
+   * Accent-insensitive & Vietnamese `đ`/`Đ`-aware keyword match using PostgreSQL `unaccent`.
+   * Matches title, description, region, ingredient names, tag names, and category names.
+   * Returns `null` if the `unaccent` extension is unavailable so callers can gracefully fallback.
+   */
+  private async findAccentInsensitiveIdsByKeyword(keyword: string): Promise<string[] | null> {
+    const normalized = keyword
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[đĐ]/g, 'd')
+      .toLowerCase()
+      .trim();
+
+    if (!normalized) return [];
+
+    const pattern = `%${normalized}%`;
+
+    try {
+      const rows = await this.prisma.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+        SELECT DISTINCT r.id
+        FROM recipes r
+        LEFT JOIN recipe_ingredients ri ON ri.recipe_id = r.id
+        LEFT JOIN "_RecipeToTag" rt ON rt."A" = r.id
+        LEFT JOIN tags t ON t.id = rt."B"
+        LEFT JOIN "_CategoryToRecipe" cr ON cr."B" = r.id
+        LEFT JOIN categories c ON c.id = cr."A"
+        WHERE translate(unaccent(lower(r.title)), 'đ', 'd') LIKE ${pattern}
+           OR translate(unaccent(lower(r.description)), 'đ', 'd') LIKE ${pattern}
+           OR translate(unaccent(lower(COALESCE(r.region, ''))), 'đ', 'd') LIKE ${pattern}
+           OR translate(unaccent(lower(COALESCE(ri.name, ''))), 'đ', 'd') LIKE ${pattern}
+           OR translate(unaccent(lower(COALESCE(t.name, ''))), 'đ', 'd') LIKE ${pattern}
+           OR translate(unaccent(lower(COALESCE(c.name, ''))), 'đ', 'd') LIKE ${pattern}
+      `);
+      return rows.map((row) => row.id);
+    } catch {
+      return null;
+    }
+  }
+
   private toDomain(record: PrismaRecipeWithRelations): Recipe {
     return new Recipe({
       id: record.id,
@@ -279,6 +327,7 @@ export class RecipeRepository implements IRecipeRepository {
             id: step.id,
             recipeId: step.recipeId,
             stepNumber: step.stepNumber,
+            stepLabel: step.stepLabel,
             instruction: step.instruction,
             imageUrl: step.imageUrl,
           }),

@@ -9,6 +9,7 @@ import {
   HttpStatus,
   Inject,
   NotFoundException,
+  Patch,
   Post,
   UnauthorizedException,
   UseGuards,
@@ -29,6 +30,7 @@ import { type AuthenticatedUser } from '../../../../../shared/auth/Authenticated
 import { RegisterDto } from './dto/auth/RegisterDto.js';
 import { LoginDto } from './dto/auth/LoginDto.js';
 import { GoogleLoginDto } from './dto/auth/GoogleLoginDto.js';
+import { ChangePasswordDto } from './dto/auth/ChangePasswordDto.js';
 import { AuthResponseDto } from './dto/auth/AuthResponseDto.js';
 import { UserResponseDto } from './dto/user/UserResponseDto.js';
 
@@ -89,6 +91,25 @@ export class AuthController {
         accessToken: result.accessToken,
         user: UserResponseDto.fromDomain(result.user),
       };
+    } catch (error) {
+      this.handleDomainError(error);
+    }
+  }
+
+  @Patch('password')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth('access-token')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Đổi mật khẩu tài khoản hiện tại' })
+  @ApiResponse({ status: HttpStatus.NO_CONTENT, description: 'Đã cập nhật mật khẩu thành công.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Mật khẩu mới không hợp lệ.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Mật khẩu hiện tại không đúng.' })
+  async changePassword(
+    @Body() dto: ChangePasswordDto,
+    @CurrentUser() currentUser: AuthenticatedUser,
+  ): Promise<void> {
+    try {
+      await this.authService.changePassword(currentUser.id, dto);
     } catch (error) {
       this.handleDomainError(error);
     }

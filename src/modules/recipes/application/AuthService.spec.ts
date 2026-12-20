@@ -190,4 +190,38 @@ describe('AuthService', () => {
       AccountDisabledException,
     );
   });
+
+  it('changes password after verifying currentPassword and rejects wrong currentPassword', async () => {
+    const { user } = await authService.register({
+      email: 'pwd@example.com',
+      username: 'pwduser',
+      displayName: 'Pwd User',
+      password: 'OldPassword1',
+    });
+
+    await expect(
+      authService.changePassword(user.id, {
+        currentPassword: 'WrongPassword',
+        newPassword: 'NewPassword2',
+      }),
+    ).rejects.toThrow(InvalidCredentialsException);
+
+    await expect(
+      authService.changePassword(user.id, {
+        currentPassword: 'OldPassword1',
+        newPassword: '123',
+      }),
+    ).rejects.toThrow(InvalidUserDataException);
+
+    await authService.changePassword(user.id, {
+      currentPassword: 'OldPassword1',
+      newPassword: 'NewPassword2',
+    });
+
+    const loggedIn = await authService.login({
+      identifier: 'pwduser',
+      password: 'NewPassword2',
+    });
+    expect(loggedIn.user.id).toBe(user.id);
+  });
 });

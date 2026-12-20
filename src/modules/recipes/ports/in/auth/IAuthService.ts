@@ -17,10 +17,16 @@ export interface AuthResult {
   user: User;
 }
 
+export interface ChangePasswordCommand {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export interface IAuthService {
   register(command: RegisterCommand): Promise<AuthResult>;
   login(command: LoginCommand): Promise<AuthResult>;
   loginWithGoogle(idToken: string): Promise<AuthResult>;
+  changePassword(userId: string, command: ChangePasswordCommand): Promise<void>;
   getCurrentUser(userId: string): Promise<User>;
 }
 

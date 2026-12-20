@@ -2,12 +2,14 @@ import { RecipeStep } from '../../../domain/entities/recipe/RecipeStep.js';
 
 export interface AddRecipeStepCommand {
   stepNumber?: number;
+  stepLabel?: string | null;
   instruction: string;
   imageUrl?: string | null;
 }
 
 export interface UpdateRecipeStepCommand {
   stepNumber?: number;
+  stepLabel?: string | null;
   instruction?: string;
   imageUrl?: string | null;
 }

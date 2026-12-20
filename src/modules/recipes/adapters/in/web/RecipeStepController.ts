@@ -60,6 +60,7 @@ export class RecipeStepController {
       return steps.map((step) => ({
         id: step.id,
         stepNumber: step.stepNumber,
+        stepLabel: step.stepLabel,
         instruction: step.instruction,
         imageUrl: step.imageUrl,
       }));
@@ -90,6 +91,7 @@ export class RecipeStepController {
       return {
         id: created.id,
         stepNumber: created.stepNumber,
+        stepLabel: created.stepLabel,
         instruction: created.instruction,
         imageUrl: created.imageUrl,
       };
@@ -118,6 +120,7 @@ export class RecipeStepController {
       return reordered.map((step) => ({
         id: step.id,
         stepNumber: step.stepNumber,
+        stepLabel: step.stepLabel,
         instruction: step.instruction,
         imageUrl: step.imageUrl,
       }));
@@ -152,6 +155,7 @@ export class RecipeStepController {
       return {
         id: updated.id,
         stepNumber: updated.stepNumber,
+        stepLabel: updated.stepLabel,
         instruction: updated.instruction,
         imageUrl: updated.imageUrl,
       };

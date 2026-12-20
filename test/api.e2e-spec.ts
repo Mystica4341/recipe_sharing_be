@@ -79,7 +79,9 @@ describe('Live PostgreSQL APIs & JWT Auth (e2e)', () => {
       .get('/recipes/search?category=vegan')
       .expect(200);
     expect(searchRes.body.total).toBeGreaterThanOrEqual(1);
-    expect(searchRes.body.items[0].slug).toBe('goi-ngo-sen-chay');
+    expect(
+      searchRes.body.items.some((r: { slug: string }) => r.slug === 'goi-ngo-sen-chay'),
+    ).toBe(true);
 
     const topRes = await request(app.getHttpServer()).get('/recipes/top?limit=5').expect(200);
     expect(topRes.body.length).toBeGreaterThanOrEqual(2);

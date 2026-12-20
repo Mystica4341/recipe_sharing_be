@@ -15,11 +15,13 @@ export class RecipeStepRepository implements IRecipeStepRepository {
         id: step.id,
         recipeId,
         stepNumber: step.stepNumber,
+        stepLabel: step.stepLabel,
         instruction: step.instruction,
         imageUrl: step.imageUrl,
       },
       update: {
         stepNumber: step.stepNumber,
+        stepLabel: step.stepLabel,
         instruction: step.instruction,
         imageUrl: step.imageUrl,
       },
@@ -91,6 +93,7 @@ export class RecipeStepRepository implements IRecipeStepRepository {
       id: record.id,
       recipeId: record.recipeId,
       stepNumber: record.stepNumber,
+      stepLabel: record.stepLabel,
       instruction: record.instruction,
       imageUrl: record.imageUrl,
     });

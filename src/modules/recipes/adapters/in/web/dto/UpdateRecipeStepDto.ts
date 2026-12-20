@@ -5,6 +5,13 @@ export class UpdateRecipeStepDto {
   stepNumber?: number;
 
   @ApiPropertyOptional({
+    example: '3.a',
+    description: 'Nhãn hiển thị tùy chọn cho bước nhỏ (VD: 3.1, 3.a)',
+    nullable: true,
+  })
+  stepLabel?: string | null;
+
+  @ApiPropertyOptional({
     example: 'Ninh xương ở lửa nhỏ trong 4 tiếng và hớt bọt thường xuyên',
   })
   instruction?: string;
