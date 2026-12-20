@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import {
   AuthResult,
@@ -17,6 +18,10 @@ import {
   TOKEN_PROVIDER_PORT,
   type ITokenProvider,
 } from '../ports/out/auth/ITokenProvider.js';
+import {
+  GOOGLE_TOKEN_VERIFIER_PORT,
+  type IGoogleTokenVerifier,
+} from '../ports/out/auth/IGoogleTokenVerifier.js';
 import { User } from '../domain/entities/user/User.js';
 import { UserRole } from '../domain/enums/user/UserRole.js';
 import { UserStatus } from '../domain/enums/user/UserStatus.js';
@@ -35,6 +40,8 @@ export class AuthService implements IAuthService {
     private readonly passwordHasher: IPasswordHasher,
     @Inject(TOKEN_PROVIDER_PORT)
     private readonly tokenProvider: ITokenProvider,
+    @Inject(GOOGLE_TOKEN_VERIFIER_PORT)
+    private readonly googleTokenVerifier: IGoogleTokenVerifier,
   ) {}
 
   async register(command: RegisterCommand): Promise<AuthResult> {
@@ -99,6 +106,46 @@ export class AuthService implements IAuthService {
     return { accessToken, user };
   }
 
+  async loginWithGoogle(idToken: string): Promise<AuthResult> {
+    const profile = await this.googleTokenVerifier.verifyIdToken(idToken);
+    const existing = await this.userRepository.findByEmail(profile.email, true);
+
+    if (existing) {
+      if (existing.status !== UserStatus.ACTIVE || existing.isDeleted()) {
+        throw new AccountDisabledException(
+          existing.status === UserStatus.BANNED
+            ? 'This account has been banned by an administrator'
+            : 'This account is inactive or deleted',
+        );
+      }
+
+      // Sync Google avatar if user has none set yet
+      if (!existing.avatarUrl && profile.avatarUrl) {
+        existing.updateAvatar(profile.avatarUrl);
+        const updated = await this.userRepository.save(existing);
+        return { accessToken: this.issueToken(updated), user: updated };
+      }
+
+      return { accessToken: this.issueToken(existing), user: existing };
+    }
+
+    const username = await this.generateUniqueUsername(profile.email);
+    const randomPasswordHash = await this.passwordHasher.hash(randomBytes(24).toString('hex'));
+
+    const created = new User({
+      email: profile.email,
+      username,
+      displayName: profile.displayName,
+      passwordHash: randomPasswordHash,
+      avatarUrl: profile.avatarUrl,
+      role: UserRole.USER,
+      status: UserStatus.ACTIVE,
+    });
+
+    const saved = await this.userRepository.save(created);
+    return { accessToken: this.issueToken(saved), user: saved };
+  }
+
   async getCurrentUser(userId: string): Promise<User> {
     const user = await this.userRepository.findById(userId, false);
     if (!user) {
@@ -108,6 +155,31 @@ export class AuthService implements IAuthService {
       throw new AccountDisabledException();
     }
     return user;
+  }
+
+  private async generateUniqueUsername(email: string): Promise<string> {
+    const prefix = email
+      .split('@')[0]
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '')
+      .slice(0, 18);
+    const base = prefix.length >= 3 ? prefix : `chef_${prefix || 'user'}`;
+
+    const firstTry = await this.userRepository.findByUsername(base, true);
+    if (!firstTry) {
+      return base;
+    }
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const suffix = randomBytes(2).toString('hex');
+      const candidate = `${base.slice(0, 15)}_${suffix}`;
+      const existing = await this.userRepository.findByUsername(candidate, true);
+      if (!existing) {
+        return candidate;
+      }
+    }
+
+    return `user_${randomBytes(4).toString('hex')}`;
   }
 
   private issueToken(user: User): string {

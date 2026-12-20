@@ -20,6 +20,7 @@ export interface AuthResult {
 export interface IAuthService {
   register(command: RegisterCommand): Promise<AuthResult>;
   login(command: LoginCommand): Promise<AuthResult>;
+  loginWithGoogle(idToken: string): Promise<AuthResult>;
   getCurrentUser(userId: string): Promise<User>;
 }
 

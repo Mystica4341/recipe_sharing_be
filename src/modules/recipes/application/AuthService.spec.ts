@@ -2,6 +2,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { AuthService } from './AuthService.js';
 import { IPasswordHasher } from '../ports/out/auth/IPasswordHasher.js';
 import { ITokenProvider, JwtPayload } from '../ports/out/auth/ITokenProvider.js';
+import {
+  GoogleUserProfile,
+  IGoogleTokenVerifier,
+} from '../ports/out/auth/IGoogleTokenVerifier.js';
 import { FakeUserRepository } from '../../../../test/fakes/FakeRepositories.js';
 import { UserRole } from '../domain/enums/user/UserRole.js';
 import { UserStatus } from '../domain/enums/user/UserStatus.js';
@@ -31,13 +35,40 @@ class FakeTokenProvider implements ITokenProvider {
   }
 }
 
+class FakeGoogleTokenVerifier implements IGoogleTokenVerifier {
+  async verifyIdToken(idToken: string): Promise<GoogleUserProfile> {
+    if (idToken === 'invalid-token') {
+      throw new InvalidCredentialsException('Invalid Google ID token');
+    }
+    if (idToken === 'google-existing') {
+      return await Promise.resolve({
+        googleId: 'g-100',
+        email: 'chef@example.com',
+        displayName: 'Chef Google',
+        avatarUrl: 'https://lh3.googleusercontent.com/chef.jpg',
+      });
+    }
+    return await Promise.resolve({
+      googleId: 'g-200',
+      email: 'new.google@gmail.com',
+      displayName: 'Google Foodie',
+      avatarUrl: 'https://lh3.googleusercontent.com/foodie.jpg',
+    });
+  }
+}
+
 describe('AuthService', () => {
   let userRepo: FakeUserRepository;
   let authService: AuthService;
 
   beforeEach(() => {
     userRepo = new FakeUserRepository();
-    authService = new AuthService(userRepo, new FakePasswordHasher(), new FakeTokenProvider());
+    authService = new AuthService(
+      userRepo,
+      new FakePasswordHasher(),
+      new FakeTokenProvider(),
+      new FakeGoogleTokenVerifier(),
+    );
   });
 
   it('registers a new USER, hashes password, and returns a JWT token', async () => {
@@ -125,5 +156,38 @@ describe('AuthService', () => {
     ).rejects.toThrow(AccountDisabledException);
 
     await expect(authService.getCurrentUser(user.id)).rejects.toThrow(AccountDisabledException);
+  });
+
+  it('creates a new USER on first Google OAuth login and links existing accounts by email', async () => {
+    // 1. New Google user
+    const firstGoogle = await authService.loginWithGoogle('google-new');
+    expect(firstGoogle.user.email).toBe('new.google@gmail.com');
+    expect(firstGoogle.user.username).toBe('newgoogle');
+    expect(firstGoogle.user.avatarUrl).toBe('https://lh3.googleusercontent.com/foodie.jpg');
+    expect(firstGoogle.user.role).toBe(UserRole.USER);
+    expect(firstGoogle.accessToken).toContain(firstGoogle.user.id);
+
+    // 2. Link existing email account and sync avatar when missing
+    const existing = await authService.register({
+      email: 'chef@example.com',
+      username: 'chefexisting',
+      displayName: 'Chef Existing',
+      password: 'Pa$$w0rd',
+    });
+
+    const linked = await authService.loginWithGoogle('google-existing');
+    expect(linked.user.id).toBe(existing.user.id);
+    expect(linked.user.avatarUrl).toBe('https://lh3.googleusercontent.com/chef.jpg');
+
+    // 3. Reject invalid token & banned Google user
+    await expect(authService.loginWithGoogle('invalid-token')).rejects.toThrow(
+      InvalidCredentialsException,
+    );
+
+    linked.user.ban();
+    await userRepo.save(linked.user);
+    await expect(authService.loginWithGoogle('google-existing')).rejects.toThrow(
+      AccountDisabledException,
+    );
   });
 });

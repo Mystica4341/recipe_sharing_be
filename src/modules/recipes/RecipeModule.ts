@@ -10,6 +10,7 @@ import { BookmarkController } from './adapters/in/web/BookmarkController.js';
 import { ReviewController } from './adapters/in/web/ReviewController.js';
 import { NotificationController } from './adapters/in/web/NotificationController.js';
 import { AuthController } from './adapters/in/web/AuthController.js';
+import { MediaController } from './adapters/in/web/MediaController.js';
 import { RecipeService } from './application/RecipeService.js';
 import { RecipeIngredientService } from './application/RecipeIngredientService.js';
 import { RecipeStepService } from './application/RecipeStepService.js';
@@ -20,11 +21,17 @@ import { BookmarkService } from './application/BookmarkService.js';
 import { ReviewService } from './application/ReviewService.js';
 import { NotificationService } from './application/NotificationService.js';
 import { AuthService } from './application/AuthService.js';
+import { MediaService } from './application/MediaService.js';
 import { PASSWORD_HASHER_PORT } from './ports/out/auth/IPasswordHasher.js';
 import { TOKEN_PROVIDER_PORT } from './ports/out/auth/ITokenProvider.js';
+import { GOOGLE_TOKEN_VERIFIER_PORT } from './ports/out/auth/IGoogleTokenVerifier.js';
 import { AUTH_SERVICE_PORT } from './ports/in/auth/IAuthService.js';
+import { MEDIA_SERVICE_PORT } from './ports/in/media/IMediaService.js';
+import { MEDIA_STORAGE_PORT } from './ports/out/media/IMediaStorage.js';
 import { BcryptPasswordHasher } from './adapters/out/security/BcryptPasswordHasher.js';
 import { JwtTokenProvider } from './adapters/out/security/JwtTokenProvider.js';
+import { GoogleTokenVerifier } from './adapters/out/security/GoogleTokenVerifier.js';
+import { CloudinaryMediaStorage } from './adapters/out/storage/CloudinaryMediaStorage.js';
 import { JwtAuthGuard } from '../../shared/auth/JwtAuthGuard.js';
 import { OptionalJwtAuthGuard } from '../../shared/auth/OptionalJwtAuthGuard.js';
 import { RolesGuard } from '../../shared/auth/RolesGuard.js';
@@ -92,6 +99,7 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     ReviewController,
     NotificationController,
     AuthController,
+    MediaController,
   ],
   providers: [
     PrismaService,
@@ -177,6 +185,10 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     { provide: AUTH_SERVICE_PORT, useExisting: AuthService },
     { provide: PASSWORD_HASHER_PORT, useClass: BcryptPasswordHasher },
     { provide: TOKEN_PROVIDER_PORT, useClass: JwtTokenProvider },
+    { provide: GOOGLE_TOKEN_VERIFIER_PORT, useClass: GoogleTokenVerifier },
+    MediaService,
+    { provide: MEDIA_SERVICE_PORT, useExisting: MediaService },
+    { provide: MEDIA_STORAGE_PORT, useClass: CloudinaryMediaStorage },
     JwtAuthGuard,
     OptionalJwtAuthGuard,
     RolesGuard,
@@ -229,6 +241,10 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     AUTH_SERVICE_PORT,
     PASSWORD_HASHER_PORT,
     TOKEN_PROVIDER_PORT,
+    GOOGLE_TOKEN_VERIFIER_PORT,
+    MediaService,
+    MEDIA_SERVICE_PORT,
+    MEDIA_STORAGE_PORT,
     JwtAuthGuard,
     OptionalJwtAuthGuard,
     RolesGuard,

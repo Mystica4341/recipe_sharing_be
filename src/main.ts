@@ -24,6 +24,7 @@ async function bootstrap() {
       'access-token',
     )
     .addTag('auth', 'Authentication & session endpoints')
+    .addTag('media', 'Cloudinary image upload endpoints')
     .addTag('recipes', 'Recipe management endpoints')
     .addTag('recipe-ingredients', 'Recipe ingredient management endpoints')
     .addTag('recipe-steps', 'Recipe step-by-step & reorder endpoints')

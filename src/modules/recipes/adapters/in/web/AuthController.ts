@@ -28,6 +28,7 @@ import { CurrentUser } from '../../../../../shared/auth/CurrentUserDecorator.js'
 import { type AuthenticatedUser } from '../../../../../shared/auth/AuthenticatedUser.js';
 import { RegisterDto } from './dto/auth/RegisterDto.js';
 import { LoginDto } from './dto/auth/LoginDto.js';
+import { GoogleLoginDto } from './dto/auth/GoogleLoginDto.js';
 import { AuthResponseDto } from './dto/auth/AuthResponseDto.js';
 import { UserResponseDto } from './dto/user/UserResponseDto.js';
 
@@ -66,6 +67,24 @@ export class AuthController {
   async login(@Body() dto: LoginDto): Promise<AuthResponseDto> {
     try {
       const result = await this.authService.login(dto);
+      return {
+        accessToken: result.accessToken,
+        user: UserResponseDto.fromDomain(result.user),
+      };
+    } catch (error) {
+      this.handleDomainError(error);
+    }
+  }
+
+  @Post('google')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Đăng nhập / Đăng ký bằng Google ID Token (Google OAuth 2.0)' })
+  @ApiResponse({ status: HttpStatus.OK, type: AuthResponseDto })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Google ID token không hợp lệ.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Tài khoản bị khóa hoặc đã xóa.' })
+  async loginWithGoogle(@Body() dto: GoogleLoginDto): Promise<AuthResponseDto> {
+    try {
+      const result = await this.authService.loginWithGoogle(dto.idToken);
       return {
         accessToken: result.accessToken,
         user: UserResponseDto.fromDomain(result.user),

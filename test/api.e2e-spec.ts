@@ -261,4 +261,40 @@ describe('Live PostgreSQL APIs & JWT Auth (e2e)', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(204);
   });
+
+  it('Google OAuth rejects invalid idToken and Cloudinary uploads/deletes real image', async () => {
+    await request(app.getHttpServer())
+      .post('/auth/google')
+      .send({ idToken: 'invalid-google-token' })
+      .expect(401);
+
+    // 1x1 transparent PNG
+    const tinyPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+      'base64',
+    );
+
+    // Regular USER cannot upload to recipes folder
+    await request(app.getHttpServer())
+      .post('/media/upload?folder=recipes')
+      .set('Authorization', `Bearer ${userToken}`)
+      .attach('file', tinyPng, { filename: 'tiny.png', contentType: 'image/png' })
+      .expect(403);
+
+    // ADMIN uploads real PNG to Cloudinary and immediately deletes it
+    const uploadRes = await request(app.getHttpServer())
+      .post('/media/upload?folder=recipes')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .attach('file', tinyPng, { filename: 'tiny-e2e.png', contentType: 'image/png' })
+      .expect(201);
+
+    expect(uploadRes.body.url).toMatch(/^https:\/\/res\.cloudinary\.com\//);
+    expect(uploadRes.body.publicId).toContain('recipes/');
+
+    await request(app.getHttpServer())
+      .delete('/media')
+      .query({ publicId: uploadRes.body.publicId })
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(204);
+  });
 });
