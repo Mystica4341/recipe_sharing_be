@@ -5,8 +5,12 @@ export class CreateRecipeIngredientDto {
   @ApiProperty({ example: 'Thịt bò tái', description: 'Tên nguyên liệu' })
   name!: string;
 
-  @ApiProperty({ example: 300, description: 'Định lượng nguyên liệu' })
-  amount!: number;
+  @ApiProperty({
+    example: '1/4',
+    description: 'Định lượng nguyên liệu (số hoặc phân số bếp như 1/4, 2/3, 1 1/2)',
+    oneOf: [{ type: 'number' }, { type: 'string' }],
+  })
+  amount!: number | string;
 
   @ApiProperty({ example: 'g', description: 'Đơn vị đo lường' })
   unit!: string;

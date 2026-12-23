@@ -2,13 +2,13 @@ import { RecipeIngredient } from '../../../domain/entities/recipe/RecipeIngredie
 
 export interface AddRecipeIngredientCommand {
   name: string;
-  amount: number;
+  amount: number | string;
   unit: string;
 }
 
 export interface UpdateRecipeIngredientCommand {
   name?: string;
-  amount?: number;
+  amount?: number | string;
   unit?: string;
 }
 

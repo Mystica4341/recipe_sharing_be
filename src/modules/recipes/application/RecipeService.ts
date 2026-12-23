@@ -17,6 +17,7 @@ import {
 } from '../ports/out/recipe/IRecipeRepository.js';
 import { Recipe } from '../domain/entities/recipe/Recipe.js';
 import { RecipeIngredient } from '../domain/entities/recipe/RecipeIngredient.js';
+import { parseIngredientAmountOrThrow } from '../domain/utils/IngredientAmount.js';
 import { RecipeStep } from '../domain/entities/recipe/RecipeStep.js';
 import { RecipeStatus } from '../domain/enums/recipe/RecipeStatus.js';
 import { RecipeNotFoundException } from '../domain/exceptions/recipe/RecipeNotFoundException.js';
@@ -52,7 +53,14 @@ export class RecipeService implements IRecipeService {
       region: command.region,
       categories: command.categories,
       tags: command.tags,
-      ingredients: (command.ingredients ?? []).map((item) => new RecipeIngredient(item)),
+      ingredients: (command.ingredients ?? []).map(
+        (item) =>
+          new RecipeIngredient({
+            name: item.name,
+            amount: parseIngredientAmountOrThrow(item.amount),
+            unit: item.unit,
+          }),
+      ),
       steps: (command.steps ?? []).map((step) => new RecipeStep(step)),
       authorId: command.authorId,
     });

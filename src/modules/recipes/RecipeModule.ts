@@ -13,6 +13,7 @@ import { AuthController } from './adapters/in/web/AuthController.js';
 import { MediaController } from './adapters/in/web/MediaController.js';
 import { IngredientDictionaryController } from './adapters/in/web/IngredientDictionaryController.js';
 import { AnalyticsController } from './adapters/in/web/AnalyticsController.js';
+import { AiChefController } from './adapters/in/web/AiChefController.js';
 import { RecipeService } from './application/RecipeService.js';
 import { RecipeIngredientService } from './application/RecipeIngredientService.js';
 import { RecipeStepService } from './application/RecipeStepService.js';
@@ -26,6 +27,7 @@ import { AuthService } from './application/AuthService.js';
 import { MediaService } from './application/MediaService.js';
 import { IngredientDictionaryService } from './application/IngredientDictionaryService.js';
 import { AnalyticsService } from './application/AnalyticsService.js';
+import { AiChefService } from './application/AiChefService.js';
 import { PASSWORD_HASHER_PORT } from './ports/out/auth/IPasswordHasher.js';
 import { TOKEN_PROVIDER_PORT } from './ports/out/auth/ITokenProvider.js';
 import { GOOGLE_TOKEN_VERIFIER_PORT } from './ports/out/auth/IGoogleTokenVerifier.js';
@@ -50,6 +52,8 @@ import { REVIEW_REPOSITORY_PORT } from './ports/out/review/IReviewRepository.js'
 import { NOTIFICATION_REPOSITORY_PORT } from './ports/out/notification/INotificationRepository.js';
 import { INGREDIENT_DICTIONARY_REPOSITORY_PORT } from './ports/out/ingredient/IIngredientDictionaryRepository.js';
 import { ANALYTICS_REPOSITORY_PORT } from './ports/out/analytics/IAnalyticsRepository.js';
+import { AI_CHEF_PROVIDER_PORT } from './ports/out/ai/IAiChefProvider.js';
+import { AI_TOKEN_LOG_REPOSITORY_PORT } from './ports/out/ai/IAiTokenLogRepository.js';
 import { RecipeRepository } from './adapters/out/persistence/RecipeRepository.js';
 import { RecipeIngredientRepository } from './adapters/out/persistence/RecipeIngredientRepository.js';
 import { RecipeStepRepository } from './adapters/out/persistence/RecipeStepRepository.js';
@@ -61,6 +65,8 @@ import { ReviewRepository } from './adapters/out/persistence/ReviewRepository.js
 import { NotificationRepository } from './adapters/out/persistence/NotificationRepository.js';
 import { IngredientDictionaryRepository } from './adapters/out/persistence/IngredientDictionaryRepository.js';
 import { AnalyticsRepository } from './adapters/out/persistence/AnalyticsRepository.js';
+import { AiTokenLogRepository } from './adapters/out/persistence/AiTokenLogRepository.js';
+import { GeminiAiChefProvider } from './adapters/out/ai/GeminiAiChefProvider.js';
 import { RECIPE_SERVICE_PORT } from './ports/in/recipe/IRecipeService.js';
 import { RECIPE_INGREDIENT_SERVICE_PORT } from './ports/in/recipe/IRecipeIngredientService.js';
 import { RECIPE_STEP_SERVICE_PORT } from './ports/in/recipe/IRecipeStepService.js';
@@ -96,6 +102,7 @@ import { GET_NOTIFICATION_USE_CASE } from './ports/in/notification/IGetNotificat
 import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNotificationUseCase.js';
 import { INGREDIENT_DICTIONARY_SERVICE_PORT } from './ports/in/ingredient/IIngredientDictionaryService.js';
 import { ANALYTICS_SERVICE_PORT } from './ports/in/analytics/IAnalyticsService.js';
+import { AI_CHEF_SERVICE_PORT } from './ports/in/ai/IAiChefService.js';
 
 @Module({
   controllers: [
@@ -112,6 +119,7 @@ import { ANALYTICS_SERVICE_PORT } from './ports/in/analytics/IAnalyticsService.j
     MediaController,
     IngredientDictionaryController,
     AnalyticsController,
+    AiChefController,
   ],
   providers: [
     PrismaService,
@@ -213,6 +221,16 @@ import { ANALYTICS_SERVICE_PORT } from './ports/in/analytics/IAnalyticsService.j
       provide: ANALYTICS_REPOSITORY_PORT,
       useClass: AnalyticsRepository,
     },
+    AiChefService,
+    { provide: AI_CHEF_SERVICE_PORT, useExisting: AiChefService },
+    {
+      provide: AI_CHEF_PROVIDER_PORT,
+      useClass: GeminiAiChefProvider,
+    },
+    {
+      provide: AI_TOKEN_LOG_REPOSITORY_PORT,
+      useClass: AiTokenLogRepository,
+    },
     JwtAuthGuard,
     OptionalJwtAuthGuard,
     RolesGuard,
@@ -273,6 +291,8 @@ import { ANALYTICS_SERVICE_PORT } from './ports/in/analytics/IAnalyticsService.j
     INGREDIENT_DICTIONARY_SERVICE_PORT,
     AnalyticsService,
     ANALYTICS_SERVICE_PORT,
+    AiChefService,
+    AI_CHEF_SERVICE_PORT,
     JwtAuthGuard,
     OptionalJwtAuthGuard,
     RolesGuard,

@@ -34,6 +34,8 @@ async function bootstrap() {
     .addTag('bookmarks', 'Personal cookbook / bookmark endpoints')
     .addTag('reviews', 'Recipe ratings & reviews endpoints')
     .addTag('notifications', 'In-app notification endpoints')
+    .addTag('analytics', 'Admin dashboard analytics endpoints')
+    .addTag('ai', 'Context-aware AI Chef assistant endpoints')
     .build();
 
   const document = () => SwaggerModule.createDocument(app, config);

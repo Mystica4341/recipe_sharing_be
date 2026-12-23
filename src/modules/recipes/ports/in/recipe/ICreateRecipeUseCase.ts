@@ -3,7 +3,7 @@ import { RecipeDifficulty } from '../../../domain/enums/recipe/RecipeDifficulty.
 
 export interface CreateRecipeIngredientInput {
   name: string;
-  amount: number;
+  amount: number | string;
   unit: string;
 }
 

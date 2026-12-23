@@ -13,6 +13,7 @@ import {
   type IRecipeRepository,
 } from '../ports/out/recipe/IRecipeRepository.js';
 import { RecipeIngredient } from '../domain/entities/recipe/RecipeIngredient.js';
+import { parseIngredientAmountOrThrow } from '../domain/utils/IngredientAmount.js';
 import { RecipeNotFoundException } from '../domain/exceptions/recipe/RecipeNotFoundException.js';
 import { RecipeIngredientNotFoundException } from '../domain/exceptions/recipe/RecipeIngredientNotFoundException.js';
 
@@ -35,7 +36,7 @@ export class RecipeIngredientService implements IRecipeIngredientService {
     const ingredient = new RecipeIngredient({
       recipeId,
       name: command.name,
-      amount: command.amount,
+      amount: parseIngredientAmountOrThrow(command.amount),
       unit: command.unit,
     });
     return await this.ingredientRepository.save(recipeId, ingredient);
@@ -48,7 +49,12 @@ export class RecipeIngredientService implements IRecipeIngredientService {
   ): Promise<RecipeIngredient> {
     await this.ensureRecipeExists(recipeId);
     const ingredient = await this.findBelongingOrThrow(recipeId, id);
-    ingredient.update(command);
+    ingredient.update({
+      name: command.name,
+      amount:
+        command.amount !== undefined ? parseIngredientAmountOrThrow(command.amount) : undefined,
+      unit: command.unit,
+    });
     return await this.ingredientRepository.save(recipeId, ingredient);
   }
 
