@@ -43,6 +43,10 @@ export interface RecipeProperties {
   authorId: string;
   /** Number of detail page views (used for Top 5 trending analytics). Defaults to 0. */
   viewCount?: number;
+  /** Computed average rating across visible community reviews (0 when unrated). */
+  averageRating?: number;
+  /** Computed count of visible community reviews. */
+  reviewCount?: number;
   /** Timestamp when soft-deleted; null if the recipe has not been deleted. */
   deletedAt?: Date | null;
   /** Creation timestamp. Defaults to current time. */
@@ -86,6 +90,8 @@ export class Recipe {
   // Lifecycle, analytics & soft-delete tracking
   private _status: RecipeStatus;
   private _viewCount: number;
+  private _averageRating: number;
+  private _reviewCount: number;
   private _deletedAt: Date | null;
   private _updatedAt: Date;
 
@@ -110,6 +116,8 @@ export class Recipe {
     this._status = props.status ?? RecipeStatus.DRAFT;
     this._authorId = props.authorId.trim();
     this._viewCount = props.viewCount ?? 0;
+    this._averageRating = props.averageRating ?? 0;
+    this._reviewCount = props.reviewCount ?? 0;
     this._deletedAt = props.deletedAt ?? null;
     this._createdAt = props.createdAt ?? new Date();
     this._updatedAt = props.updatedAt ?? new Date();
@@ -267,6 +275,14 @@ export class Recipe {
 
   get viewCount(): number {
     return this._viewCount;
+  }
+
+  get averageRating(): number {
+    return this._averageRating;
+  }
+
+  get reviewCount(): number {
+    return this._reviewCount;
   }
 
   get deletedAt(): Date | null {

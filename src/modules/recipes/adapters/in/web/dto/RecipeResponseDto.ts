@@ -126,6 +126,12 @@ export class RecipeResponseDto {
   @ApiProperty({ example: 0 })
   viewCount: number;
 
+  @ApiProperty({ example: 4.8, description: 'Điểm đánh giá trung bình (0 nếu chưa có đánh giá)' })
+  averageRating: number;
+
+  @ApiProperty({ example: 12, description: 'Tổng số lượt đánh giá hiển thị' })
+  reviewCount: number;
+
   @ApiProperty({
     example: '2026-11-13T10:00:00.000Z',
     description: 'Thời điểm tạo',
@@ -167,6 +173,8 @@ export class RecipeResponseDto {
     this.status = recipe.status;
     this.authorId = recipe.authorId;
     this.viewCount = recipe.viewCount;
+    this.averageRating = recipe.averageRating;
+    this.reviewCount = recipe.reviewCount;
     this.createdAt = recipe.createdAt.toISOString();
     this.updatedAt = recipe.updatedAt.toISOString();
   }

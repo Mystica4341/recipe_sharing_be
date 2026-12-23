@@ -18,6 +18,10 @@ const RECIPE_INCLUDE = {
   steps: { orderBy: { stepNumber: 'asc' as const } },
   categories: true,
   tags: true,
+  reviews: {
+    where: { status: 'VISIBLE' as const, deletedAt: null },
+    select: { rating: true },
+  },
 };
 
 type PrismaRecipeWithRelations = Prisma.RecipeGetPayload<{
@@ -298,6 +302,14 @@ export class RecipeRepository implements IRecipeRepository {
   }
 
   private toDomain(record: PrismaRecipeWithRelations): Recipe {
+    const reviewCount = record.reviews.length;
+    const averageRating =
+      reviewCount > 0
+        ? Math.round(
+            (record.reviews.reduce((sum, rev) => sum + rev.rating, 0) / reviewCount) * 10,
+          ) / 10
+        : 0;
+
     return new Recipe({
       id: record.id,
       title: record.title,
@@ -335,6 +347,8 @@ export class RecipeRepository implements IRecipeRepository {
       status: record.status as RecipeStatus,
       authorId: record.authorId,
       viewCount: record.viewCount,
+      averageRating,
+      reviewCount,
       deletedAt: record.deletedAt,
       createdAt: record.createdAt,
       updatedAt: record.updatedAt,

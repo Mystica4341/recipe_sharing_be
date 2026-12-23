@@ -116,6 +116,7 @@ async function main(): Promise<void> {
     update: {
       thumbnailUrl:
         'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=1200&q=85',
+      videoUrl: null,
     },
     create: {
       title: 'Phở Bò Hà Nội',
@@ -124,7 +125,7 @@ async function main(): Promise<void> {
         'Món phở bò truyền thống chuẩn vị Hà Nội với nước dùng ninh xương thanh ngọt, thơm mùi quế hồi gừng nướng.',
       thumbnailUrl:
         'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?auto=format&fit=crop&w=1200&q=85',
-      videoUrl: 'https://www.youtube.com/watch?v=pho-bo-ha-noi-demo',
+      videoUrl: null,
       cookingTimeMinutes: 60,
       difficulty: RecipeDifficulty.MEDIUM,
       servings: 4,
