@@ -1,11 +1,16 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { CreateUserCommand } from '../ports/in/user/ICreateUserUseCase.js';
 import { UpdateUserProfileCommand } from '../ports/in/user/IUpdateUserUseCase.js';
 import { IUserService } from '../ports/in/user/IUserService.js';
 import {
+  NOTIFICATION_SERVICE_PORT,
+  type INotificationService,
+} from '../ports/in/notification/INotificationService.js';
+import {
   USER_REPOSITORY_PORT,
   type IUserRepository,
 } from '../ports/out/user/IUserRepository.js';
+import { NotificationType } from '../domain/enums/notification/NotificationType.js';
 import { User } from '../domain/entities/user/User.js';
 import { UserRole } from '../domain/enums/user/UserRole.js';
 import { UserNotFoundException } from '../domain/exceptions/user/UserNotFoundException.js';
@@ -16,6 +21,9 @@ export class UserService implements IUserService {
   constructor(
     @Inject(USER_REPOSITORY_PORT)
     private readonly userRepository: IUserRepository,
+    @Optional()
+    @Inject(NOTIFICATION_SERVICE_PORT)
+    private readonly notificationService?: INotificationService,
   ) {}
 
   /**
@@ -93,8 +101,19 @@ export class UserService implements IUserService {
   /** Changes the user's authorization role (Admin action). */
   async changeRole(id: string, role: UserRole): Promise<User> {
     const user = await this.findExistingOrThrow(id);
+    const previousRole = user.role;
     user.changeRole(role);
-    return await this.userRepository.save(user);
+    const saved = await this.userRepository.save(user);
+
+    if (previousRole !== role) {
+      await this.trySendNotification(
+        saved.id,
+        'Vai trò tài khoản đã được cập nhật',
+        `Quản trị viên đã chuyển vai trò tài khoản của bạn từ ${previousRole} sang ${role}.`,
+      );
+    }
+
+    return saved;
   }
 
   /** Updates the user's hashed password. */
@@ -108,14 +127,30 @@ export class UserService implements IUserService {
   async ban(id: string): Promise<User> {
     const user = await this.findExistingOrThrow(id);
     user.ban();
-    return await this.userRepository.save(user);
+    const saved = await this.userRepository.save(user);
+
+    await this.trySendNotification(
+      saved.id,
+      'Tài khoản của bạn đã bị tạm khóa',
+      'Quản trị viên đã tạm khóa tài khoản của bạn. Vui lòng liên hệ hỗ trợ nếu cần khiếu nại.',
+    );
+
+    return saved;
   }
 
   /** Unbans a previously banned user account (Admin moderation). */
   async unban(id: string): Promise<User> {
     const user = await this.findExistingOrThrow(id);
     user.unban();
-    return await this.userRepository.save(user);
+    const saved = await this.userRepository.save(user);
+
+    await this.trySendNotification(
+      saved.id,
+      'Tài khoản của bạn đã được mở khóa',
+      'Tài khoản của bạn đã được Quản trị viên mở khóa và hoạt động trở lại bình thường.',
+    );
+
+    return saved;
   }
 
   /** Soft-deletes a user account while preserving relational references. */
@@ -138,5 +173,19 @@ export class UserService implements IUserService {
       throw new UserNotFoundException(id);
     }
     return user;
+  }
+
+  private async trySendNotification(userId: string, title: string, message: string): Promise<void> {
+    if (!this.notificationService) return;
+    try {
+      await this.notificationService.send({
+        userId,
+        type: NotificationType.ACCOUNT_STATUS,
+        title,
+        message,
+      });
+    } catch {
+      // Never block primary user status action if notification fails
+    }
   }
 }

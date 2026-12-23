@@ -14,6 +14,15 @@ import { Category } from '../../../domain/entities/category/Category.js';
 import { Prisma } from '../../../../../generated/prisma/client.js';
 
 const RECIPE_INCLUDE = {
+  author: {
+    select: {
+      id: true,
+      displayName: true,
+      username: true,
+      avatarUrl: true,
+      role: true,
+    },
+  },
   ingredients: true,
   steps: { orderBy: { stepNumber: 'asc' as const } },
   categories: true,
@@ -153,6 +162,10 @@ export class RecipeRepository implements IRecipeRepository {
 
     if (filter.status !== undefined) {
       andConditions.push({ status: filter.status });
+    }
+
+    if (filter.authorId && filter.authorId.trim().length > 0) {
+      andConditions.push({ authorId: filter.authorId.trim() });
     }
 
     if (filter.difficulty !== undefined) {
@@ -346,6 +359,15 @@ export class RecipeRepository implements IRecipeRepository {
       ),
       status: record.status as RecipeStatus,
       authorId: record.authorId,
+      author: record.author
+        ? {
+            id: record.author.id,
+            displayName: record.author.displayName,
+            username: record.author.username,
+            avatarUrl: record.author.avatarUrl,
+            role: record.author.role,
+          }
+        : null,
       viewCount: record.viewCount,
       averageRating,
       reviewCount,

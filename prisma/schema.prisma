@@ -165,6 +165,18 @@ model Tag {
   @@map("tags")
 }
 
+model IngredientDictionary {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  slug        String   @unique
+  category    String?
+  defaultUnit String   @default("g") @map("default_unit")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([category])
+  @@map("ingredient_dictionary")
+}
+
 model Bookmark {
   id        String   @id @default(uuid())
   userId    String   @map("user_id")

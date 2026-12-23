@@ -41,6 +41,23 @@ export class RecipeStepResponseDto {
   imageUrl: string | null;
 }
 
+export class RecipeAuthorResponseDto {
+  @ApiProperty({ example: '123e4567-e89b-12d3-a456-426614174010' })
+  id: string;
+
+  @ApiProperty({ example: 'Bếp Trưởng Lan' })
+  displayName: string;
+
+  @ApiProperty({ example: 'cheflan' })
+  username: string;
+
+  @ApiPropertyOptional({ example: 'https://res.cloudinary.com/...', nullable: true })
+  avatarUrl: string | null;
+
+  @ApiProperty({ example: 'CHEF' })
+  role: string;
+}
+
 export class RecipeResponseDto {
   @ApiProperty({
     example: '123e4567-e89b-12d3-a456-426614174000',
@@ -123,6 +140,9 @@ export class RecipeResponseDto {
   @ApiProperty({ example: 'admin-user-id' })
   authorId: string;
 
+  @ApiPropertyOptional({ type: RecipeAuthorResponseDto, nullable: true })
+  author: RecipeAuthorResponseDto | null;
+
   @ApiProperty({ example: 0 })
   viewCount: number;
 
@@ -172,6 +192,15 @@ export class RecipeResponseDto {
     }));
     this.status = recipe.status;
     this.authorId = recipe.authorId;
+    this.author = recipe.author
+      ? {
+          id: recipe.author.id,
+          displayName: recipe.author.displayName,
+          username: recipe.author.username,
+          avatarUrl: recipe.author.avatarUrl,
+          role: recipe.author.role,
+        }
+      : null;
     this.viewCount = recipe.viewCount;
     this.averageRating = recipe.averageRating;
     this.reviewCount = recipe.reviewCount;

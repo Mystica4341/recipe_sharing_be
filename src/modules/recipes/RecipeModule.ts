@@ -11,6 +11,8 @@ import { ReviewController } from './adapters/in/web/ReviewController.js';
 import { NotificationController } from './adapters/in/web/NotificationController.js';
 import { AuthController } from './adapters/in/web/AuthController.js';
 import { MediaController } from './adapters/in/web/MediaController.js';
+import { IngredientDictionaryController } from './adapters/in/web/IngredientDictionaryController.js';
+import { AnalyticsController } from './adapters/in/web/AnalyticsController.js';
 import { RecipeService } from './application/RecipeService.js';
 import { RecipeIngredientService } from './application/RecipeIngredientService.js';
 import { RecipeStepService } from './application/RecipeStepService.js';
@@ -22,6 +24,8 @@ import { ReviewService } from './application/ReviewService.js';
 import { NotificationService } from './application/NotificationService.js';
 import { AuthService } from './application/AuthService.js';
 import { MediaService } from './application/MediaService.js';
+import { IngredientDictionaryService } from './application/IngredientDictionaryService.js';
+import { AnalyticsService } from './application/AnalyticsService.js';
 import { PASSWORD_HASHER_PORT } from './ports/out/auth/IPasswordHasher.js';
 import { TOKEN_PROVIDER_PORT } from './ports/out/auth/ITokenProvider.js';
 import { GOOGLE_TOKEN_VERIFIER_PORT } from './ports/out/auth/IGoogleTokenVerifier.js';
@@ -44,6 +48,8 @@ import { TAG_REPOSITORY_PORT } from './ports/out/tag/ITagRepository.js';
 import { BOOKMARK_REPOSITORY_PORT } from './ports/out/bookmark/IBookmarkRepository.js';
 import { REVIEW_REPOSITORY_PORT } from './ports/out/review/IReviewRepository.js';
 import { NOTIFICATION_REPOSITORY_PORT } from './ports/out/notification/INotificationRepository.js';
+import { INGREDIENT_DICTIONARY_REPOSITORY_PORT } from './ports/out/ingredient/IIngredientDictionaryRepository.js';
+import { ANALYTICS_REPOSITORY_PORT } from './ports/out/analytics/IAnalyticsRepository.js';
 import { RecipeRepository } from './adapters/out/persistence/RecipeRepository.js';
 import { RecipeIngredientRepository } from './adapters/out/persistence/RecipeIngredientRepository.js';
 import { RecipeStepRepository } from './adapters/out/persistence/RecipeStepRepository.js';
@@ -53,6 +59,8 @@ import { TagRepository } from './adapters/out/persistence/TagRepository.js';
 import { BookmarkRepository } from './adapters/out/persistence/BookmarkRepository.js';
 import { ReviewRepository } from './adapters/out/persistence/ReviewRepository.js';
 import { NotificationRepository } from './adapters/out/persistence/NotificationRepository.js';
+import { IngredientDictionaryRepository } from './adapters/out/persistence/IngredientDictionaryRepository.js';
+import { AnalyticsRepository } from './adapters/out/persistence/AnalyticsRepository.js';
 import { RECIPE_SERVICE_PORT } from './ports/in/recipe/IRecipeService.js';
 import { RECIPE_INGREDIENT_SERVICE_PORT } from './ports/in/recipe/IRecipeIngredientService.js';
 import { RECIPE_STEP_SERVICE_PORT } from './ports/in/recipe/IRecipeStepService.js';
@@ -86,6 +94,8 @@ import { NOTIFICATION_SERVICE_PORT } from './ports/in/notification/INotification
 import { SEND_NOTIFICATION_USE_CASE } from './ports/in/notification/ISendNotificationUseCase.js';
 import { GET_NOTIFICATION_USE_CASE } from './ports/in/notification/IGetNotificationUseCase.js';
 import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNotificationUseCase.js';
+import { INGREDIENT_DICTIONARY_SERVICE_PORT } from './ports/in/ingredient/IIngredientDictionaryService.js';
+import { ANALYTICS_SERVICE_PORT } from './ports/in/analytics/IAnalyticsService.js';
 
 @Module({
   controllers: [
@@ -100,6 +110,8 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     NotificationController,
     AuthController,
     MediaController,
+    IngredientDictionaryController,
+    AnalyticsController,
   ],
   providers: [
     PrismaService,
@@ -189,6 +201,18 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     MediaService,
     { provide: MEDIA_SERVICE_PORT, useExisting: MediaService },
     { provide: MEDIA_STORAGE_PORT, useClass: CloudinaryMediaStorage },
+    IngredientDictionaryService,
+    { provide: INGREDIENT_DICTIONARY_SERVICE_PORT, useExisting: IngredientDictionaryService },
+    {
+      provide: INGREDIENT_DICTIONARY_REPOSITORY_PORT,
+      useClass: IngredientDictionaryRepository,
+    },
+    AnalyticsService,
+    { provide: ANALYTICS_SERVICE_PORT, useExisting: AnalyticsService },
+    {
+      provide: ANALYTICS_REPOSITORY_PORT,
+      useClass: AnalyticsRepository,
+    },
     JwtAuthGuard,
     OptionalJwtAuthGuard,
     RolesGuard,
@@ -245,6 +269,10 @@ import { MANAGE_NOTIFICATION_USE_CASE } from './ports/in/notification/IManageNot
     MediaService,
     MEDIA_SERVICE_PORT,
     MEDIA_STORAGE_PORT,
+    IngredientDictionaryService,
+    INGREDIENT_DICTIONARY_SERVICE_PORT,
+    AnalyticsService,
+    ANALYTICS_SERVICE_PORT,
     JwtAuthGuard,
     OptionalJwtAuthGuard,
     RolesGuard,

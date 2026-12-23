@@ -102,6 +102,7 @@ export class RecipeController {
   @ApiQuery({ name: 'keyword', required: false, type: String })
   @ApiQuery({ name: 'category', required: false, type: String })
   @ApiQuery({ name: 'tag', required: false, type: String })
+  @ApiQuery({ name: 'authorId', required: false, type: String })
   @ApiQuery({ name: 'difficulty', required: false, enum: RecipeDifficulty })
   @ApiQuery({ name: 'region', required: false, type: String })
   @ApiQuery({ name: 'minCookingTime', required: false, type: Number })
@@ -121,6 +122,7 @@ export class RecipeController {
     @Query('keyword') keyword?: string,
     @Query('category') category?: string,
     @Query('tag') tag?: string,
+    @Query('authorId') authorId?: string,
     @Query('difficulty') difficulty?: RecipeDifficulty,
     @Query('region') region?: string,
     @Query('minCookingTime') minCookingTime?: string,
@@ -136,6 +138,7 @@ export class RecipeController {
       keyword,
       category,
       tag,
+      authorId,
       difficulty,
       region,
       minCookingTime: this.parseOptionalNumber(minCookingTime),

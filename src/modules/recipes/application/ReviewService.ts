@@ -1,7 +1,11 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { CreateReviewCommand } from '../ports/in/review/ICreateReviewUseCase.js';
 import { UpdateReviewCommand } from '../ports/in/review/IUpdateReviewUseCase.js';
 import { IReviewService } from '../ports/in/review/IReviewService.js';
+import {
+  NOTIFICATION_SERVICE_PORT,
+  type INotificationService,
+} from '../ports/in/notification/INotificationService.js';
 import {
   REVIEW_REPOSITORY_PORT,
   type IReviewRepository,
@@ -15,6 +19,7 @@ import {
   RECIPE_REPOSITORY_PORT,
   type IRecipeRepository,
 } from '../ports/out/recipe/IRecipeRepository.js';
+import { NotificationType } from '../domain/enums/notification/NotificationType.js';
 import { Review } from '../domain/entities/review/Review.js';
 import { ReviewNotFoundException } from '../domain/exceptions/review/ReviewNotFoundException.js';
 import { ReviewAlreadyExistsException } from '../domain/exceptions/review/ReviewAlreadyExistsException.js';
@@ -31,6 +36,9 @@ export class ReviewService implements IReviewService {
     private readonly userRepository: IUserRepository,
     @Inject(RECIPE_REPOSITORY_PORT)
     private readonly recipeRepository: IRecipeRepository,
+    @Optional()
+    @Inject(NOTIFICATION_SERVICE_PORT)
+    private readonly notificationService?: INotificationService,
   ) {}
 
   /**
@@ -62,7 +70,20 @@ export class ReviewService implements IReviewService {
       throw new ReviewAlreadyExistsException(review.userId, review.recipeId);
     }
 
-    return await this.reviewRepository.save(review);
+    const saved = await this.reviewRepository.save(review);
+
+    if (this.notificationService && recipe.authorId !== user.id) {
+      const snippet = saved.comment ? `: "${saved.comment.slice(0, 120)}"` : '.';
+      await this.trySendNotification({
+        userId: recipe.authorId,
+        type: NotificationType.NEW_REVIEW,
+        title: `Đánh giá mới cho "${recipe.title}"`,
+        message: `${user.displayName} vừa chấm ${saved.rating}/5 ★${snippet}`,
+        referenceId: recipe.id,
+      });
+    }
+
+    return saved;
   }
 
   /** Retrieves a single review by ID or throws ReviewNotFoundException. */
@@ -104,14 +125,44 @@ export class ReviewService implements IReviewService {
   async hide(id: string): Promise<Review> {
     const review = await this.getById(id);
     review.hide();
-    return await this.reviewRepository.save(review);
+    const saved = await this.reviewRepository.save(review);
+
+    if (this.notificationService) {
+      const recipe = await this.recipeRepository.findById(saved.recipeId, true);
+      await this.trySendNotification({
+        userId: saved.userId,
+        type: NotificationType.REVIEW_MODERATED,
+        title: 'Đánh giá của bạn đã bị ẩn bởi Quản trị viên',
+        message: recipe
+          ? `Đánh giá của bạn cho công thức "${recipe.title}" hiện đã bị ẩn do vi phạm tiêu chuẩn cộng đồng.`
+          : 'Một đánh giá của bạn hiện đã bị ẩn bởi Quản trị viên.',
+        referenceId: saved.recipeId,
+      });
+    }
+
+    return saved;
   }
 
   /** Restores visibility of a hidden review (Admin moderation). */
   async show(id: string): Promise<Review> {
     const review = await this.getById(id);
     review.show();
-    return await this.reviewRepository.save(review);
+    const saved = await this.reviewRepository.save(review);
+
+    if (this.notificationService) {
+      const recipe = await this.recipeRepository.findById(saved.recipeId, true);
+      await this.trySendNotification({
+        userId: saved.userId,
+        type: NotificationType.REVIEW_MODERATED,
+        title: 'Đánh giá của bạn đã được hiển thị lại',
+        message: recipe
+          ? `Đánh giá của bạn cho công thức "${recipe.title}" đã được Quản trị viên khôi phục hiển thị.`
+          : 'Đánh giá của bạn đã được Quản trị viên khôi phục hiển thị.',
+        referenceId: saved.recipeId,
+      });
+    }
+
+    return saved;
   }
 
   /** Soft-deletes a review (allowed for review owner or Admin). */
@@ -130,5 +181,20 @@ export class ReviewService implements IReviewService {
     const review = await this.getById(id, true);
     review.restore();
     return await this.reviewRepository.save(review);
+  }
+
+  private async trySendNotification(params: {
+    userId: string;
+    type: NotificationType;
+    title: string;
+    message: string;
+    referenceId?: string;
+  }): Promise<void> {
+    if (!this.notificationService) return;
+    try {
+      await this.notificationService.send(params);
+    } catch {
+      // Never block primary review action if notification fails
+    }
   }
 }

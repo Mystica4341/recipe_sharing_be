@@ -4,6 +4,14 @@ import { InvalidRecipeDataException } from '../../exceptions/recipe/InvalidRecip
 import { RecipeIngredient } from './RecipeIngredient.js';
 import { RecipeStep } from './RecipeStep.js';
 
+export interface RecipeAuthorSummary {
+  id: string;
+  displayName: string;
+  username: string;
+  avatarUrl: string | null;
+  role: string;
+}
+
 /**
  * Input properties required to construct or rehydrate a Recipe domain entity.
  * Optional fields receive safe defaults inside the constructor.
@@ -41,6 +49,8 @@ export interface RecipeProperties {
   status?: RecipeStatus;
   /** ID of the user (Admin in MVP Phase 1) who authored the recipe. */
   authorId: string;
+  /** Enriched summary of the author who created this recipe. */
+  author?: RecipeAuthorSummary | null;
   /** Number of detail page views (used for Top 5 trending analytics). Defaults to 0. */
   viewCount?: number;
   /** Computed average rating across visible community reviews (0 when unrated). */
@@ -66,6 +76,7 @@ export class Recipe {
   // Identity & immutable metadata
   private readonly _id: string;
   private readonly _authorId: string;
+  private readonly _author: RecipeAuthorSummary | null;
   private readonly _createdAt: Date;
 
   // Core descriptive details & media
@@ -115,6 +126,7 @@ export class Recipe {
     this._steps = this.sortAndValidateSteps(props.steps);
     this._status = props.status ?? RecipeStatus.DRAFT;
     this._authorId = props.authorId.trim();
+    this._author = props.author ?? null;
     this._viewCount = props.viewCount ?? 0;
     this._averageRating = props.averageRating ?? 0;
     this._reviewCount = props.reviewCount ?? 0;
@@ -271,6 +283,10 @@ export class Recipe {
 
   get authorId(): string {
     return this._authorId;
+  }
+
+  get author(): RecipeAuthorSummary | null {
+    return this._author;
   }
 
   get viewCount(): number {

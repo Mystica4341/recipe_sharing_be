@@ -196,6 +196,7 @@ export class RecipeService implements IRecipeService {
       keyword: query.keyword,
       category: query.category,
       tag: query.tag,
+      authorId: query.authorId,
       difficulty: query.difficulty,
       region: query.region,
       minCookingTime: query.minCookingTime,

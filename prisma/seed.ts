@@ -793,9 +793,62 @@ async function main(): Promise<void> {
     });
   }
 
+  // 9. Seed Master Ingredient Dictionary (~30 common culinary ingredients)
+  const dictionaryItems = [
+    // Thịt & Hải sản
+    { name: 'Thịt bò', slug: 'thit-bo', category: 'Thịt & Hải sản', defaultUnit: 'g' },
+    { name: 'Xương ống bò', slug: 'xuong-ong-bo', category: 'Thịt & Hải sản', defaultUnit: 'kg' },
+    { name: 'Sườn cốt lết heo', slug: 'suon-cot-let-heo', category: 'Thịt & Hải sản', defaultUnit: 'g' },
+    { name: 'Thịt ba chỉ heo', slug: 'thit-ba-chi-heo', category: 'Thịt & Hải sản', defaultUnit: 'g' },
+    { name: 'Phi lê cá hồi', slug: 'phi-le-ca-hoi', category: 'Thịt & Hải sản', defaultUnit: 'g' },
+    { name: 'Tôm sú tươi', slug: 'tom-su-tuoi', category: 'Thịt & Hải sản', defaultUnit: 'g' },
+    { name: 'Đậu hũ non', slug: 'dau-hu-non', category: 'Đạm thực vật', defaultUnit: 'miếng' },
+    // Tinh bột & Mì
+    { name: 'Bánh phở tươi', slug: 'banh-pho-tuoi', category: 'Tinh bột & Mì', defaultUnit: 'g' },
+    { name: 'Mì Spaghetti', slug: 'mi-spaghetti', category: 'Tinh bột & Mì', defaultUnit: 'g' },
+    { name: 'Mì Ramen tươi', slug: 'mi-ramen-tuoi', category: 'Tinh bột & Mì', defaultUnit: 'g' },
+    { name: 'Hủ tiếu khô', slug: 'hu-tieu-kho', category: 'Tinh bột & Mì', defaultUnit: 'g' },
+    { name: 'Gạo tấm', slug: 'gao-tam', category: 'Tinh bột & Mì', defaultUnit: 'g' },
+    { name: 'Bột mì đa dụng', slug: 'bot-mi-da-dung', category: 'Tinh bột & Mì', defaultUnit: 'g' },
+    // Rau củ & Thảo mộc
+    { name: 'Khoai tây', slug: 'khoai-tay', category: 'Rau củ & Thảo mộc', defaultUnit: 'củ' },
+    { name: 'Hành tây', slug: 'hanh-tay', category: 'Rau củ & Thảo mộc', defaultUnit: 'củ' },
+    { name: 'Tỏi', slug: 'toi', category: 'Rau củ & Thảo mộc', defaultUnit: 'tép' },
+    { name: 'Gừng tươi', slug: 'gung-tuoi', category: 'Rau củ & Thảo mộc', defaultUnit: 'củ' },
+    { name: 'Cà rốt', slug: 'ca-rot', category: 'Rau củ & Thảo mộc', defaultUnit: 'củ' },
+    { name: 'Cà chua', slug: 'ca-chua', category: 'Rau củ & Thảo mộc', defaultUnit: 'quả' },
+    { name: 'Ngó sen tươi', slug: 'ngo-sen-tuoi', category: 'Rau củ & Thảo mộc', defaultUnit: 'g' },
+    { name: 'Chanh tươi', slug: 'chanh-tuoi', category: 'Rau củ & Thảo mộc', defaultUnit: 'quả' },
+    { name: 'Hành lá', slug: 'hanh-la', category: 'Rau củ & Thảo mộc', defaultUnit: 'nhánh' },
+    // Sữa, Trứng & Bơ
+    { name: 'Trứng gà', slug: 'trung-ga', category: 'Sữa, Trứng & Bơ', defaultUnit: 'quả' },
+    { name: 'Bơ lạt', slug: 'bo-lat', category: 'Sữa, Trứng & Bơ', defaultUnit: 'g' },
+    { name: 'Sữa tươi không đường', slug: 'sua-tuoi-khong-duong', category: 'Sữa, Trứng & Bơ', defaultUnit: 'ml' },
+    { name: 'Phô mai Mascarpone', slug: 'pho-mai-mascarpone', category: 'Sữa, Trứng & Bơ', defaultUnit: 'g' },
+    { name: 'Phô mai Mozzarella', slug: 'pho-mai-mozzarella', category: 'Sữa, Trứng & Bơ', defaultUnit: 'g' },
+    { name: 'Phô mai Parmesan', slug: 'pho-mai-parmesan', category: 'Sữa, Trứng & Bơ', defaultUnit: 'g' },
+    // Gia vị & Nước sốt
+    { name: 'Nước mắm ngon', slug: 'nuoc-mam-ngon', category: 'Gia vị & Sốt', defaultUnit: 'tbsp' },
+    { name: 'Nước tương (Xì dầu)', slug: 'nuoc-tuong-xi-dau', category: 'Gia vị & Sốt', defaultUnit: 'tbsp' },
+    { name: 'Dầu ô liu', slug: 'dau-o-liu', category: 'Gia vị & Sốt', defaultUnit: 'tbsp' },
+    { name: 'Muối tinh', slug: 'muoi-tinh', category: 'Gia vị & Sốt', defaultUnit: 'tsp' },
+    { name: 'Đường trắng', slug: 'duong-trang', category: 'Gia vị & Sốt', defaultUnit: 'tbsp' },
+    { name: 'Tiêu đen xay', slug: 'tieu-den-xay', category: 'Gia vị & Sốt', defaultUnit: 'tsp' },
+  ];
+
+  for (const item of dictionaryItems) {
+    await prisma.ingredientDictionary.upsert({
+      where: { slug: item.slug },
+      update: { category: item.category, defaultUnit: item.defaultUnit },
+      create: item,
+    });
+  }
+
   console.log('✅ Database seed completed successfully!');
   console.log(`   - Users: ${admin.username} (ADMIN), ${chef.username} (CHEF), ${foodie.username} (USER)`);
-  console.log(`   - Categories: ${categoryData.length}, Tags: ${tagData.length}`);
+  console.log(
+    `   - Categories: ${categoryData.length}, Tags: ${tagData.length}, Dictionary Ingredients: ${dictionaryItems.length}`,
+  );
   console.log('   - Recipes: 13 (12 PUBLISHED across Asia & Europe, 1 DRAFT), Bookmarks: 1, Reviews: 2');
 }
 

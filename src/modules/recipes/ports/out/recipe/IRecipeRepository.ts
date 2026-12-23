@@ -9,6 +9,7 @@ export interface RecipeSearchFilter {
   keyword?: string;
   category?: string;
   tag?: string;
+  authorId?: string;
   difficulty?: RecipeDifficulty;
   region?: string;
   minCookingTime?: number;

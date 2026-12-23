@@ -299,4 +299,56 @@ describe('Live PostgreSQL APIs & JWT Auth (e2e)', () => {
       .set('Authorization', `Bearer ${adminToken}`)
       .expect(204);
   });
+
+  it('Batch 3 APIs: Author info + authorId filter, Ingredient Dictionary CRUD + accent-insensitive search, and Analytics Dashboard', async () => {
+    // 2.2 Recipe detail returns enriched author summary & search supports authorId filter
+    const phoRes = await request(app.getHttpServer())
+      .get('/recipes/slug/pho-bo-ha-noi?incrementView=false')
+      .expect(200);
+    expect(phoRes.body.author).toBeTruthy();
+    expect(phoRes.body.author.username).toBe('admin');
+
+    const byAuthorRes = await request(app.getHttpServer())
+      .get(`/recipes/search?authorId=${phoRes.body.author.id}`)
+      .expect(200);
+    expect(byAuthorRes.body.total).toBeGreaterThanOrEqual(1);
+
+    // 2.4 Ingredient Dictionary public list, accent-insensitive search, and Admin CRUD
+    const dictRes = await request(app.getHttpServer()).get('/ingredients?q=dau%20hu').expect(200);
+    expect(dictRes.body.some((i: { slug: string }) => i.slug === 'dau-hu-non')).toBe(true);
+
+    const createdIng = await request(app.getHttpServer())
+      .post('/ingredients')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Húng quế E2E', category: 'Rau củ & Thảo mộc', defaultUnit: 'nhánh' })
+      .expect(201);
+    expect(createdIng.body.slug).toBe('hung-que-e2e');
+
+    const updatedIng = await request(app.getHttpServer())
+      .patch(`/ingredients/${createdIng.body.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ defaultUnit: 'g' })
+      .expect(200);
+    expect(updatedIng.body.defaultUnit).toBe('g');
+
+    await request(app.getHttpServer())
+      .delete(`/ingredients/${createdIng.body.id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(204);
+
+    // 2.5 Analytics Dashboard enforces roles & returns live metrics
+    await request(app.getHttpServer())
+      .get('/analytics/dashboard?range=7d')
+      .set('Authorization', `Bearer ${userToken}`)
+      .expect(403);
+
+    const dashRes = await request(app.getHttpServer())
+      .get('/analytics/dashboard?range=30d')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .expect(200);
+    expect(dashRes.body.range).toBe('30d');
+    expect(Array.isArray(dashRes.body.topViewed)).toBe(true);
+    expect(Array.isArray(dashRes.body.topBookmarked)).toBe(true);
+    expect(dashRes.body.aiUsage.dailySeries.length).toBe(14);
+  });
 });
