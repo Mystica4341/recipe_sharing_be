@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { CreateRecipeCommand } from '../ports/in/recipe/ICreateRecipeUseCase.js';
 import { UpdateRecipeCommand } from '../ports/in/recipe/IUpdateRecipeUseCase.js';
 import {
@@ -7,6 +7,10 @@ import {
   SearchRecipesQuery,
 } from '../ports/in/recipe/IGetRecipeUseCase.js';
 import { IRecipeService } from '../ports/in/recipe/IRecipeService.js';
+import {
+  MEDIA_SERVICE_PORT,
+  type IMediaService,
+} from '../ports/in/media/IMediaService.js';
 import {
   RECIPE_REPOSITORY_PORT,
   type IRecipeRepository,
@@ -27,6 +31,9 @@ export class RecipeService implements IRecipeService {
   constructor(
     @Inject(RECIPE_REPOSITORY_PORT)
     private readonly recipeRepository: IRecipeRepository,
+    @Optional()
+    @Inject(MEDIA_SERVICE_PORT)
+    private readonly mediaService?: IMediaService,
   ) {}
 
   /**
@@ -78,6 +85,7 @@ export class RecipeService implements IRecipeService {
       }
     }
 
+    const previousThumbnailUrl = recipe.thumbnailUrl;
     recipe.updateDetails({
       title: command.title,
       slug: command.slug,
@@ -92,7 +100,17 @@ export class RecipeService implements IRecipeService {
       tags: command.tags,
     });
 
-    return await this.recipeRepository.save(recipe);
+    const saved = await this.recipeRepository.save(recipe);
+
+    if (
+      command.thumbnailUrl !== undefined &&
+      previousThumbnailUrl &&
+      previousThumbnailUrl !== saved.thumbnailUrl
+    ) {
+      await this.mediaService?.deleteImageByUrl(previousThumbnailUrl);
+    }
+
+    return saved;
   }
 
   /**

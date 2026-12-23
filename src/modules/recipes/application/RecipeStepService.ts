@@ -1,9 +1,13 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import {
   AddRecipeStepCommand,
   IRecipeStepService,
   UpdateRecipeStepCommand,
 } from '../ports/in/recipe/IRecipeStepService.js';
+import {
+  MEDIA_SERVICE_PORT,
+  type IMediaService,
+} from '../ports/in/media/IMediaService.js';
 import {
   RECIPE_STEP_REPOSITORY_PORT,
   type IRecipeStepRepository,
@@ -25,6 +29,9 @@ export class RecipeStepService implements IRecipeStepService {
     private readonly stepRepository: IRecipeStepRepository,
     @Inject(RECIPE_REPOSITORY_PORT)
     private readonly recipeRepository: IRecipeRepository,
+    @Optional()
+    @Inject(MEDIA_SERVICE_PORT)
+    private readonly mediaService?: IMediaService,
   ) {}
 
   async getByRecipeId(recipeId: string): Promise<RecipeStep[]> {
@@ -75,8 +82,19 @@ export class RecipeStepService implements IRecipeStepService {
       }
     }
 
+    const previousImageUrl = step.imageUrl;
     step.update(command);
-    return await this.stepRepository.save(recipeId, step);
+    const saved = await this.stepRepository.save(recipeId, step);
+
+    if (
+      command.imageUrl !== undefined &&
+      previousImageUrl &&
+      previousImageUrl !== saved.imageUrl
+    ) {
+      await this.mediaService?.deleteImageByUrl(previousImageUrl);
+    }
+
+    return saved;
   }
 
   async reorder(recipeId: string, orderedStepIds: string[]): Promise<RecipeStep[]> {
@@ -101,8 +119,13 @@ export class RecipeStepService implements IRecipeStepService {
 
   async delete(recipeId: string, id: string): Promise<void> {
     await this.ensureRecipeExists(recipeId);
-    await this.findBelongingOrThrow(recipeId, id);
+    const step = await this.findBelongingOrThrow(recipeId, id);
+    const previousImageUrl = step.imageUrl;
     await this.stepRepository.delete(id);
+
+    if (previousImageUrl) {
+      await this.mediaService?.deleteImageByUrl(previousImageUrl);
+    }
   }
 
   private async ensureRecipeExists(recipeId: string): Promise<void> {

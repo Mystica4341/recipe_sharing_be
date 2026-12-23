@@ -62,4 +62,58 @@ export class MediaService implements IMediaService {
     }
     return await this.mediaStorage.deleteImage(trimmed);
   }
+
+  /**
+   * Best-effort cleanup of a Cloudinary image URL managed by this app.
+   * Ignores external URLs (Unsplash, Google OAuth, demo links) and never throws on cleanup failure.
+   */
+  async deleteImageByUrl(url: string | null | undefined): Promise<boolean> {
+    const publicId = MediaService.extractManagedPublicId(url);
+    if (!publicId) return false;
+    try {
+      return await this.mediaStorage.deleteImage(publicId);
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Extracts the Cloudinary publicId ONLY if the URL belongs to this app's configured cloud
+   * and resides under `recipe-sharing/{avatars|recipes|steps}/`.
+   */
+  static extractManagedPublicId(url: string | null | undefined): string | null {
+    if (!url || !url.trim()) return null;
+    try {
+      const parsed = new URL(url.trim());
+      if (parsed.hostname.toLowerCase() !== 'res.cloudinary.com') {
+        return null;
+      }
+
+      const pathSegments = parsed.pathname.split('/').filter(Boolean);
+      if (pathSegments.length < 4) return null;
+
+      const urlCloudName = pathSegments[0];
+      if (!urlCloudName || urlCloudName.toLowerCase() === 'demo') return null;
+
+      const configuredCloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+      if (configuredCloudName && urlCloudName !== configuredCloudName) {
+        return null;
+      }
+
+      const folderIndex = pathSegments.findIndex((seg) => seg === 'recipe-sharing');
+      if (folderIndex === -1 || folderIndex + 2 >= pathSegments.length) {
+        return null;
+      }
+
+      const subFolder = pathSegments[folderIndex + 1] as MediaFolder;
+      if (!ALLOWED_FOLDERS.has(subFolder)) {
+        return null;
+      }
+
+      const rawPublicId = pathSegments.slice(folderIndex).join('/');
+      return rawPublicId.replace(/\.[a-z0-9]{2,5}$/i, '');
+    } catch {
+      return null;
+    }
+  }
 }

@@ -102,4 +102,49 @@ describe('MediaService', () => {
     expect(ok).toBe(true);
     expect(storage.deleted).toEqual(['recipe-sharing/recipes/abc']);
   });
+
+  it('extracts and deletes only managed Cloudinary URLs under recipe-sharing/*', async () => {
+    const prevCloud = process.env.CLOUDINARY_CLOUD_NAME;
+    process.env.CLOUDINARY_CLOUD_NAME = 'mycloud';
+    try {
+      const managedUrl =
+        'https://res.cloudinary.com/mycloud/image/upload/f_auto,q_auto/v1/recipe-sharing/recipes/dish123.webp?_a=123';
+      expect(MediaService.extractManagedPublicId(managedUrl)).toBe(
+        'recipe-sharing/recipes/dish123',
+      );
+
+      // Must ignore Unsplash, Google avatars, demo cloud, and foreign clouds
+      expect(
+        MediaService.extractManagedPublicId(
+          'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43',
+        ),
+      ).toBeNull();
+      expect(
+        MediaService.extractManagedPublicId('https://lh3.googleusercontent.com/a/avatar'),
+      ).toBeNull();
+      expect(
+        MediaService.extractManagedPublicId(
+          'https://res.cloudinary.com/demo/image/upload/v1/recipe-sharing/avatars/a.jpg',
+        ),
+      ).toBeNull();
+      expect(
+        MediaService.extractManagedPublicId(
+          'https://res.cloudinary.com/othercloud/image/upload/v1/recipe-sharing/recipes/x.jpg',
+        ),
+      ).toBeNull();
+
+      const deletedManaged = await mediaService.deleteImageByUrl(managedUrl);
+      expect(deletedManaged).toBe(true);
+      expect(storage.deleted).toEqual(['recipe-sharing/recipes/dish123']);
+
+      const deletedExternal = await mediaService.deleteImageByUrl(
+        'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43',
+      );
+      expect(deletedExternal).toBe(false);
+      expect(storage.deleted).toHaveLength(1);
+    } finally {
+      if (prevCloud === undefined) delete process.env.CLOUDINARY_CLOUD_NAME;
+      else process.env.CLOUDINARY_CLOUD_NAME = prevCloud;
+    }
+  });
 });

@@ -7,6 +7,10 @@ import {
   type INotificationService,
 } from '../ports/in/notification/INotificationService.js';
 import {
+  MEDIA_SERVICE_PORT,
+  type IMediaService,
+} from '../ports/in/media/IMediaService.js';
+import {
   USER_REPOSITORY_PORT,
   type IUserRepository,
 } from '../ports/out/user/IUserRepository.js';
@@ -24,6 +28,9 @@ export class UserService implements IUserService {
     @Optional()
     @Inject(NOTIFICATION_SERVICE_PORT)
     private readonly notificationService?: INotificationService,
+    @Optional()
+    @Inject(MEDIA_SERVICE_PORT)
+    private readonly mediaService?: IMediaService,
   ) {}
 
   /**
@@ -87,15 +94,33 @@ export class UserService implements IUserService {
   /** Updates user profile details (displayName, bio, avatarUrl, phoneNumber). */
   async updateProfile(id: string, command: UpdateUserProfileCommand): Promise<User> {
     const user = await this.findExistingOrThrow(id);
+    const previousAvatarUrl = user.avatarUrl;
     user.updateProfile(command);
-    return await this.userRepository.save(user);
+    const saved = await this.userRepository.save(user);
+
+    if (
+      command.avatarUrl !== undefined &&
+      previousAvatarUrl &&
+      previousAvatarUrl !== saved.avatarUrl
+    ) {
+      await this.mediaService?.deleteImageByUrl(previousAvatarUrl);
+    }
+
+    return saved;
   }
 
   /** Updates or clears the user's avatar URL (Cloudinary). */
   async updateAvatar(id: string, avatarUrl: string | null): Promise<User> {
     const user = await this.findExistingOrThrow(id);
+    const previousAvatarUrl = user.avatarUrl;
     user.updateAvatar(avatarUrl);
-    return await this.userRepository.save(user);
+    const saved = await this.userRepository.save(user);
+
+    if (previousAvatarUrl && previousAvatarUrl !== saved.avatarUrl) {
+      await this.mediaService?.deleteImageByUrl(previousAvatarUrl);
+    }
+
+    return saved;
   }
 
   /** Changes the user's authorization role (Admin action). */
